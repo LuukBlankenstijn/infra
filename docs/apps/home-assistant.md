@@ -60,6 +60,11 @@ the volume, not in git. Agents change them through the
 `secret/agents/home-assistant`; for direct API calls reach the API with
 `kubectl -n home-assistant port-forward svc/home-assistant 18123:80`.
 
+The Home view of `dashboard-home` shows the Corner Sensor temperature and
+humidity in Climate. Its Corner Sensor section shows the BH1750 illuminance,
+both radar presence sensors, the LD2450 target count and a six-hour illuminance
+graph.
+
 The sunrise wake-up starts at `input_datetime.wake_up_time` minus
 `input_number.wake_up_light_duration` (template helper
 `sensor.sunrise_wake_up_start`). It does not follow the phone's alarm: the Xiaomi
