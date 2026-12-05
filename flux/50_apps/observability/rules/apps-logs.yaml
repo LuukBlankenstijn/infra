@@ -1,0 +1,26 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: apps-logs
+  namespace: observability
+  labels:
+    rules.luukblankenstijn.nl/backend: loki
+spec:
+  groups:
+    - name: beeper
+      rules:
+        - alert: BeeperBridgeLoggedOut
+          expr: sum by (app) (count_over_time({namespace="beeper"} |= "Sent new bridge state" | json state="bridge_state.state_event" | state=~"BAD_CREDENTIALS|LOGGED_OUT" [1h])) > 0
+          labels:
+            group: apps
+            severity: critical
+          annotations:
+            summary: "{{ $labels.app }} lost its login on the chat network"
+            description: "Log in again through the bridge bot in Beeper. The alert clears an hour after the event, whether or not the login was restored."
+        - alert: BeeperBridgeWebsocketFlapping
+          expr: sum by (app) (count_over_time({namespace="beeper"} |= "Websocket disconnected, reconnecting" [30m])) > 5
+          labels:
+            group: apps
+            severity: warning
+          annotations:
+            summary: "{{ $labels.app }} lost its websocket to Beeper {{ $value }} times in 30 minutes"

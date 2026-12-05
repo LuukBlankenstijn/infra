@@ -81,6 +81,12 @@
       ]
     },
     {
+      "groupName": "mautrix bridges",
+      "matchPackageNames": [
+        "/^dock\\.mau\\.dev/mautrix//"
+      ]
+    },
+    {
       "matchManagers": [
         "nix"
       ],

@@ -48,3 +48,15 @@ spec:
           annotations:
             summary: "tunnelrs/{{ $labels.deployment }} has no available replica"
             description: "Without the server every tunneled hostname fails; without the operator new or withdrawn routes do not reach Traefik."
+    - name: beeper
+      labels:
+        group: apps
+      rules:
+        - alert: BeeperBridgeDown
+          expr: max by (deployment) (kube_deployment_status_replicas_available{namespace="beeper"}) < 1 or absent(kube_deployment_status_replicas_available{namespace="beeper",deployment="mautrix-whatsapp"}) or absent(kube_deployment_status_replicas_available{namespace="beeper",deployment="mautrix-signal"})
+          for: 10m
+          labels:
+            severity: critical
+          annotations:
+            summary: "beeper/{{ $labels.deployment }} has no available replica"
+            description: "Messages on that chat network do not reach Beeper and cannot be sent from it until the bridge runs again."

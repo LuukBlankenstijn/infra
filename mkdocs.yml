@@ -72,6 +72,7 @@ nav:
       - MCP gateway: cluster/agents.md
   - NixOS hosts: hosts.md
   - Apps:
+      - Beeper bridges: apps/beeper.md
       - Home Assistant: apps/home-assistant.md
       - Pingvin Share: apps/pingvin-share.md
       - 3D printer: apps/printer.md

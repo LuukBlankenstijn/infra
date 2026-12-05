@@ -58,6 +58,16 @@ locals {
       session_key       = random_bytes.agents_gateway_session_key.hex
       grafana_mcp_token = random_password.agents_grafana_mcp_token.result
     }
+    "beeper/whatsapp" = {
+      as_token            = local.app_secrets.beeper.whatsapp.as_token
+      hs_token            = local.app_secrets.beeper.whatsapp.hs_token
+      provisioning_secret = local.app_secrets.beeper.provisioning_secret
+    }
+    "beeper/signal" = {
+      as_token            = local.app_secrets.beeper.signal.as_token
+      hs_token            = local.app_secrets.beeper.signal.hs_token
+      provisioning_secret = local.app_secrets.beeper.provisioning_secret
+    }
   }
 
   namespace_policies = {

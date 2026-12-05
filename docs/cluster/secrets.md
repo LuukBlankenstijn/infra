@@ -27,7 +27,7 @@ them on the host (see [NixOS hosts](../hosts.md#secrets)).
 | `home-server.yaml` | `password` | home-server (sops-nix), login password of `luuk` |
 | `home-gateway.yaml` | `frp-token`, `pi-tunnel-secret-key`, `wifi-psk-*`, `printer-wifi-psk` | home-gateway (sops-nix), frpc, Wi-Fi and the printer's access point; `40_openbao-config` reads `pi-tunnel-secret-key` |
 | `openbao/edge.yaml`, `openbao/home-gateway.yaml` | `openbao/role_id`, `openbao/secret_id` | that host (sops-nix), `cfg.deviceCert` AppRole login |
-| `apps.yaml` | `authentik.secret_key`, `authentik.smtp_password`, `vaultwarden.smtp_password`, `tunnelrs.server_key`, `tunnelrs.operator_key`, `tunnelrs.ctl_key` | `40_openbao-config`; the tunnelrs keys → `secret/tunnelrs/keys` |
+| `apps.yaml` | `authentik.secret_key`, `authentik.smtp_password`, `vaultwarden.smtp_password`, `tunnelrs.server_key`, `tunnelrs.operator_key`, `tunnelrs.ctl_key`, `agents.home_assistant_token`, `beeper.provisioning_secret`, `beeper.<bridge>.as_token`, `beeper.<bridge>.hs_token` | `40_openbao-config`; the tunnelrs keys → `secret/tunnelrs/keys`, the Beeper tokens → `secret/beeper/<bridge>` |
 | `netbird.yaml` | `owner_email`, `owner_password`, `api_token`, `proxy_token` | `40_openbao-config` (`api_token`, `proxy_token`); `60_netbird-config` (`api_token`) |
 | `cloudflare.yaml` | `api_token`, `zone_id` | `10_edge`; edge host (sops-nix), `api_token` for the ACME DNS-01 challenge of the iroh relay certificate |
 | `hcloud.yaml` | `token` | `10_edge` |

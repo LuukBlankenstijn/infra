@@ -4,6 +4,7 @@ pkgs.mkShellNoCC {
   packages = with pkgs; [
     age
     awscli2
+    beeper-bridge-manager
     curl
     fluxcd
     jq
