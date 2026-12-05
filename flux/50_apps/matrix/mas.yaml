@@ -1,0 +1,137 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mas
+  namespace: matrix
+data:
+  config.yaml: |
+    http:
+      public_base: https://account.luukblankenstijn.nl/
+      listeners:
+        - name: web
+          resources:
+            - name: discovery
+            - name: human
+            - name: oauth
+            - name: compat
+            - name: graphql
+            - name: assets
+          binds:
+            - address: "[::]:8080"
+        - name: internal
+          resources:
+            - name: health
+            - name: prometheus
+          binds:
+            - address: "[::]:8081"
+    matrix:
+      kind: synapse
+      homeserver: luukblankenstijn.nl
+      endpoint: http://synapse.matrix.svc:8008
+      secret_file: /etc/mas/secrets/matrix-secret
+    passwords:
+      enabled: true
+      schemes:
+        - version: 1
+          algorithm: bcrypt
+          unicode_normalization: true
+        - version: 2
+          algorithm: argon2id
+    secrets:
+      encryption_file: /etc/mas/secrets/encryption
+      keys:
+        - key_file: /etc/mas/secrets/rsa.pem
+    telemetry:
+      metrics:
+        exporter: prometheus
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mas
+  namespace: matrix
+spec:
+  type: ClusterIP
+  selector: { app: mas }
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mas
+  namespace: matrix
+spec:
+  replicas: 0
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels: { app: mas }
+  template:
+    metadata:
+      labels: { app: mas }
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8081"
+    spec:
+      securityContext:
+        runAsUser: 65532
+        runAsGroup: 65532
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: mas
+          image: ghcr.io/element-hq/matrix-authentication-service:1.30.0
+          args:
+            - --config=/etc/mas/config/config.yaml
+            - --config=/etc/mas/database/database.yaml
+            - server
+          ports:
+            - name: http
+              containerPort: 8080
+            - name: internal
+              containerPort: 8081
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: internal
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: internal
+            periodSeconds: 30
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 20m
+              memory: 64Mi
+            limits:
+              memory: 512Mi
+          volumeMounts:
+            - name: config
+              mountPath: /etc/mas/config
+              readOnly: true
+            - name: database
+              mountPath: /etc/mas/database
+              readOnly: true
+            - name: secrets
+              mountPath: /etc/mas/secrets
+              readOnly: true
+      volumes:
+        - name: config
+          configMap:
+            name: mas
+        - name: database
+          secret:
+            secretName: mas-database
+        - name: secrets
+          secret:
+            secretName: mas-secrets
