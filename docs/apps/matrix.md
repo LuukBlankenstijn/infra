@@ -66,6 +66,18 @@ above complexity 5, which keeps very large public rooms from filling the
 database and memory. Raise or remove that limit in `homeserver.yaml` to join
 such a room.
 
+### Bans from the bridges
+
+Synapse loads the module `bridge_bans.RejectBridgeBans` (`bridge_bans.py` in
+ConfigMap `synapse`, on `PYTHONPATH`). It refuses every ban sent by a bridge bot.
+
+mautrix-signal turns the members Signal lists as removed from a group into bans
+in the Matrix room, and it does so before loading the group's history. A banned
+user cannot join, the bridge has to join a sender to post their old messages,
+and it gives up on the rest of that chat at the first refusal. With the ban
+refused, a removed member is simply not in the room, and their history loads.
+A bridge logs `Failed to update member` (or similar) for each refused ban.
+
 ### Accounts
 
 Registration is closed. An account is created with the registration secret:

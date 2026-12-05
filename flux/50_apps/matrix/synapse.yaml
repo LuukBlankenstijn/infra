@@ -41,6 +41,10 @@ data:
       - /etc/synapse/appservices/whatsapp.yaml
       - /etc/synapse/appservices/signal.yaml
       - /etc/synapse/appservices/doublepuppet.yaml
+    modules:
+      - module: bridge_bans.RejectBridgeBans
+        config:
+          sender: '@(signal|whatsapp)bot:luukblankenstijn\.nl'
   log.yaml: |
     version: 1
     formatters:
@@ -54,6 +58,26 @@ data:
       level: INFO
       handlers: [console]
     disable_existing_loggers: false
+  bridge_bans.py: |-
+    import re
+
+
+    class RejectBridgeBans:
+        def __init__(self, config, api):
+            self._sender = re.compile(config["sender"])
+            api.register_third_party_rules_callbacks(check_event_allowed=self.check_event_allowed)
+
+        @staticmethod
+        def parse_config(config):
+            return config
+
+        async def check_event_allowed(self, event, state_events):
+            banned_by_bridge = (
+                event.type == "m.room.member"
+                and event.content.get("membership") == "ban"
+                and self._sender.fullmatch(event.sender)
+            )
+            return not banned_by_bridge, None
 ---
 apiVersion: v1
 kind: Service
@@ -62,7 +86,7 @@ metadata:
   namespace: matrix
 spec:
   type: ClusterIP
-  selector: { app: synapse }
+  selector: {app: synapse}
   ports:
     - name: http
       port: 8008
@@ -78,10 +102,10 @@ spec:
   strategy:
     type: Recreate
   selector:
-    matchLabels: { app: synapse }
+    matchLabels: {app: synapse}
   template:
     metadata:
-      labels: { app: synapse }
+      labels: {app: synapse}
       annotations:
         prometheus.io/scrape: "true"
         prometheus.io/port: "9000"
@@ -153,6 +177,9 @@ spec:
               readOnly: true
             - name: tmp
               mountPath: /tmp
+          env:
+            - name: PYTHONPATH
+              value: /etc/synapse/config
       volumes:
         - name: media
           persistentVolumeClaim:
