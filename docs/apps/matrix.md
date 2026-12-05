@@ -135,7 +135,8 @@ A Matrix room cannot get messages inserted before existing ones, so history is
 loaded once, when the bridge creates the room. `backfill.max_initial_messages`
 is 100000 so that everything the chat network hands over at login ends up in
 the room. WhatsApp sends its history to a new linked device
-(`history_sync.request_full_sync`, up to five years); Signal transfers it when
+(`history_sync.request_full_sync`, limited to the last 365 days by
+`full_sync_config.days_limit`); Signal transfers it when
 the phone offers to during linking. To reload a chat's history, delete the room
 with `delete-portal` and let the bridge recreate it.
 

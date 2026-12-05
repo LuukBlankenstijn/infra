@@ -42,7 +42,7 @@ data:
         request_full_sync: true
         dispatch_wait: 1m
         full_sync_config:
-          days_limit: 1825
+          days_limit: 365
           size_mb_limit: 512
           storage_quota_mb: 16384
         media_requests:
@@ -286,7 +286,7 @@ spec:
               cpu: 20m
               memory: 128Mi
             limits:
-              memory: 1Gi
+              memory: 2Gi
           volumeMounts:
             - name: config
               mountPath: /etc/mautrix
