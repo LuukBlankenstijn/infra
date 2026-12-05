@@ -1,7 +1,8 @@
 # Alerting
 
-Alerts go from Mimir's built-in Alertmanager to a self-hosted ntfy, which pushes
-them to the phone. Grafana's own alerting is not used.
+Alerts go from Mimir's built-in Alertmanager to two places: the Matrix room
+`Alerts` and a self-hosted ntfy, which pushes them to the phone. Grafana's own
+alerting is not used.
 
 ```mermaid
 flowchart LR
@@ -13,6 +14,8 @@ flowchart LR
   flux[Flux notification-controller] --> am
   am -->|webhook, token| ntfy[ntfy]
   ntfy -->|WebSocket, mTLS| phone[ntfy app]
+  am -->|webhook, basic auth| receiver[matrix-alertmanager-receiver]
+  receiver --> room[Matrix room Alerts]
 ```
 
 ## Rules
@@ -107,26 +110,49 @@ curl -XPOST -H 'Content-Type: application/json' \
 ## Heartbeat from outside
 
 Everything above runs at home, so a dead home-server or home internet would be
-silent. kube-prometheus-stack's always-firing `Watchdog` covers that:
+silent. The edge VPS checks from outside. Timer `home-heartbeat-check`
+(`nix/hosts/edge/heartbeat.nix`) runs every 5 minutes and asks home three
+things:
 
-1. The Alertmanager posts it every 5 minutes to ntfy topic `heartbeat`
-   (receiver `heartbeat`, priority 1; nobody subscribes to it).
-2. On the edge VPS, timer `home-heartbeat-check` (`nix/hosts/edge/heartbeat.nix`)
-   polls `https://ntfy.luukblankenstijn.nl/heartbeat/json?poll=1&since=10m`
-   every 5 minutes, with the edge's own client certificate (`cfg.deviceCert`,
-   read through group `device-cert`) and ntfy user `edge` (read-only on
-   `heartbeat`).
-3. If that returns nothing or fails, it posts once, at priority 5, to a topic on
-   the public `https://ntfy.sh`, and posts again when the heartbeat returns.
+| Check | Proves |
+| --- | --- |
+| `https://metrics.luukblankenstijn.nl/alertmanager/api/v2/alerts` lists a firing `Watchdog`, fetched with the edge's client certificate (`cfg.deviceCert`, read through group `device-cert`) | the tunnel, Traefik, Mimir's Alertmanager and the ruler work: kube-prometheus-stack's `Watchdog` always fires, and the Alertmanager drops it minutes after the ruler stops sending it |
+| `https://matrix.luukblankenstijn.nl/_matrix/client/versions` answers | Synapse, where the alerts are posted, is up |
+| `https://account.luukblankenstijn.nl/.well-known/openid-configuration` answers | MAS is up, without which no client can read the room |
 
-The topic name and the `edge` token are in `secrets/edge.yaml`
-(`outside-alert-topic`, `ntfy-heartbeat-token`); `40_openbao-config` copies the
-token into `secret/ntfy/ntfy`. Subscribe to that topic in the app on server
+The route for the first check is IngressRoute `alertmanager-alerts`
+(`flux/50_apps/observability/ingest/ingressroute.yaml`): only `GET` on that one
+path, behind TLS option `traefik/device-mtls`.
+
+When a check fails on two runs in a row, the timer posts once, at priority 5, to
+a topic on the public `https://ntfy.sh`, naming what failed, and posts again
+when all three pass. The topic name is `outside-alert-topic` in
+`secrets/edge.yaml`. Subscribe to it in the ntfy app on server
 `https://ntfy.sh`; anyone who knows the name can read it, so it is long and
-random and the messages say nothing beyond "home is unreachable".
+random and the messages say nothing beyond what is unreachable.
 
-It fires when home-server, the home connection, the frp tunnel, Traefik, Mimir's
-Alertmanager or ntfy is down. It cannot report the edge itself being down.
+It cannot report the edge itself being down, and it does not see whether the
+receiver's posts arrive; `MatrixAlertDeliveryFailing` covers that from inside.
+
+## Matrix room
+
+`matrix-alertmanager-receiver` (`flux/50_apps/matrix/alerts.yaml`, namespace
+`matrix`) takes the Alertmanager's webhook on `/alerts/alerts` (basic auth,
+password in OpenBao `secret/matrix/alerts` and `secret/observability/alertmanager`)
+and posts one message per alert, and one when it resolves, into the room
+`Alerts`. A message shows the severity, the alert name, its `group`, the summary
+and the description.
+
+It posts as `@alerts:luukblankenstijn.nl`, the user of the appservice `alerts`
+(registration in ExternalSecret `synapse-appservices`, token in OpenBao
+`secret/matrix/appservices`), so it needs no login in MAS and keeps working when
+MAS is down. The room is unencrypted, not federated, and its ID is in the
+receiver's `room-mapping`.
+
+The user and the room were created once with the appservice token, from inside
+the Synapse pod: `POST /_matrix/client/v3/register` with type
+`m.login.application_service` and username `alerts`, then
+`POST /_matrix/client/v3/createRoom` inviting `@luuk:luukblankenstijn.nl`.
 
 ## Flux
 

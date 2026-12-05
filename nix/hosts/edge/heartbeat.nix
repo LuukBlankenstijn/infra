@@ -6,47 +6,66 @@ let
     runtimeInputs = [
       pkgs.curl
       pkgs.coreutils
+      pkgs.jq
     ];
     text = ''
-      token="$(cat "$CREDENTIALS_DIRECTORY/token")"
       topic="$(cat "$CREDENTIALS_DIRECTORY/topic")"
-      state="$STATE_DIRECTORY/down"
+      down="$STATE_DIRECTORY/down"
+      misses="$STATE_DIRECTORY/misses"
 
-      if beats="$(curl --silent --fail --max-time 30 \
+      watchdog_firing() {
+        curl --silent --fail --max-time 30 \
           --cert ${tls.certFile} --key ${tls.keyFile} \
-          --header "Authorization: Bearer $token" \
-          "https://ntfy.luukblankenstijn.nl/heartbeat/json?poll=1&since=10m")" \
-        && [ -n "$beats" ]; then
-        if [ -e "$state" ]; then
-          curl --silent --fail --max-time 30 \
-            --header "Title: Home alerting is back" \
-            --header "Priority: 3" \
-            --header "Tags: white_check_mark" \
-            --data "The cluster's Alertmanager reaches ntfy again (down since $(cat "$state"))." \
-            "https://ntfy.sh/$topic" >/dev/null
-          rm "$state"
+          --get --data-urlencode 'filter=alertname="Watchdog"' \
+          --data 'active=true&silenced=false&inhibited=false' \
+          "https://metrics.luukblankenstijn.nl/alertmanager/api/v2/alerts" \
+          | jq --exit-status 'length > 0' >/dev/null
+      }
+
+      answers() {
+        curl --silent --fail --max-time 30 --output /dev/null "$1"
+      }
+
+      notify() {
+        curl --silent --fail --max-time 30 \
+          --header "Title: $1" \
+          --header "Priority: $2" \
+          --header "Tags: $3" \
+          --data "$4" \
+          "https://ntfy.sh/$topic" >/dev/null
+      }
+
+      failed=""
+      watchdog_firing || failed="$failed no Watchdog alert is firing in the Alertmanager;"
+      answers https://matrix.luukblankenstijn.nl/_matrix/client/versions || failed="$failed Synapse does not answer;"
+      answers https://account.luukblankenstijn.nl/.well-known/openid-configuration || failed="$failed the Matrix login service does not answer;"
+
+      if [ -z "$failed" ]; then
+        rm --force "$misses"
+        if [ -e "$down" ]; then
+          notify "Home alerting is back" 3 white_check_mark \
+            "The Alertmanager, Synapse and the Matrix login service answer again (down since $(cat "$down"))."
+          rm "$down"
         fi
         exit 0
       fi
 
-      if [ ! -e "$state" ]; then
-        curl --silent --fail --max-time 30 \
-          --header "Title: Home alerting is down" \
-          --header "Priority: 5" \
-          --header "Tags: rotating_light" \
-          --data "No Watchdog heartbeat reached ntfy.luukblankenstijn.nl in 10 minutes. home-server, the home internet, the frp tunnel, Mimir's Alertmanager or ntfy is down; alerts from home are not being delivered." \
-          "https://ntfy.sh/$topic" >/dev/null
-        date --iso-8601=minutes > "$state"
+      count=$(( $(cat "$misses" 2>/dev/null || echo 0) + 1 ))
+      echo "$count" > "$misses"
+
+      if [ "$count" -ge 2 ] && [ ! -e "$down" ]; then
+        notify "Home alerting is down" 5 rotating_light \
+          "Seen from the edge for 10 minutes:$failed alerts from home are not reaching the Alerts room."
+        date --iso-8601=minutes > "$down"
       fi
     '';
   };
 in
 {
-  sops.secrets."ntfy-heartbeat-token" = { };
   sops.secrets."outside-alert-topic" = { };
 
   systemd.services.home-heartbeat-check = {
-    description = "Alert on public ntfy.sh when the home Watchdog heartbeat stops";
+    description = "Alert on public ntfy.sh when home alerting stops working";
     after = [ "network-online.target" ];
     wants = [ "network-online.target" ];
     serviceConfig = {
@@ -56,7 +75,6 @@ in
       SupplementaryGroups = [ tls.group ];
       StateDirectory = "home-heartbeat";
       LoadCredential = [
-        "token:${config.sops.secrets."ntfy-heartbeat-token".path}"
         "topic:${config.sops.secrets."outside-alert-topic".path}"
       ];
     };

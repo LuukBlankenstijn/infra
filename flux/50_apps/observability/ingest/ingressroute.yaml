@@ -35,3 +35,22 @@ spec:
     options:
       name: device-mtls
       namespace: traefik
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: alertmanager-alerts
+  namespace: observability
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: Host(`metrics.luukblankenstijn.nl`) && Path(`/alertmanager/api/v2/alerts`) && Method(`GET`)
+      kind: Rule
+      services:
+        - name: mimir
+          port: 8080
+  tls:
+    options:
+      name: device-mtls
+      namespace: traefik
