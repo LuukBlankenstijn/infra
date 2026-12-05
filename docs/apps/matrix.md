@@ -76,7 +76,6 @@ in the Matrix room, and it does so before loading the group's history. A banned
 user cannot join, the bridge has to join a sender to post their old messages,
 and it gives up on the rest of that chat at the first refusal. With the ban
 refused, a removed member is simply not in the room, and their history loads.
-A bridge logs `Failed to update member` (or similar) for each refused ban.
 
 ### Accounts
 
