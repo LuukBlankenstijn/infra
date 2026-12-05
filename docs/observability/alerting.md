@@ -41,7 +41,7 @@ Loki's ruler sends to the same Alertmanager.
 | edge and home-gateway reporting, the printer's access point on home-gateway, disks, GPU, comin, the frp tunnel | `rules/infra.yaml` |
 | public endpoints probed from inside the cluster; Home Assistant, mosquitto, Ollama, tunnelrs, Beeper bridge, Synapse and Matrix bridge workloads | `rules/apps.yaml` |
 | bridges losing their chat-network login, Beeper bridges losing their websocket, Synapse failing to reach a bridge, from logs | `rules/apps-logs.yaml` (Loki) |
-| Alertmanager, rulers, ingestion, ntfy, Alloy | `rules/meta.yaml` |
+| Alertmanager, rulers, ingestion, ntfy, the Matrix alert receiver, Alloy | `rules/meta.yaml` |
 | login failures and SSH logins, from logs | `rules/security.yaml` (Loki) |
 
 The kube-prometheus-stack release disables everything but `defaultRules`, drops

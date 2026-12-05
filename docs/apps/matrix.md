@@ -161,13 +161,14 @@ Only `@luuk:luukblankenstijn.nl` may use the bridges (`bridge.permissions`).
 ### Registration with Synapse
 
 Synapse knows a bridge through an appservice registration file. ExternalSecret
-`synapse-appservices` renders three from the same OpenBao path the bridges read
+`synapse-appservices` renders four from the same OpenBao path the bridges read
 their tokens from, so the tokens cannot differ:
 
 | File | For |
 | --- | --- |
 | `whatsapp.yaml`, `signal.yaml` | the bridge: its URL, its bot and the user IDs it owns (`@<bridge>_…`) |
 | `doublepuppet.yaml` | double puppeting: lets the bridges send as `@luuk` what was sent from the phone app |
+| `alerts.yaml` | the user `@alerts` that posts alerts (see [Alerting](../observability/alerting.md#matrix-room)); it has no URL, Synapse sends it nothing |
 
 The rest of a registration (`id`, `url`, the user namespaces) repeats values
 from the bridge's config. `mautrix-<bridge> -g -c config.yaml` prints the
@@ -243,6 +244,9 @@ device when the phone has been offline for about two weeks.
 | `MatrixBridgeDown` | a bridge Deployment has no available replica for 10 minutes |
 | `MatrixBridgeLoggedOut` | a bridge reported `BAD_CREDENTIALS` or `LOGGED_OUT` for a chat-network login in the last hour |
 | `MatrixBridgeUnreachable` | Synapse failed to deliver events to a bridge more than ten times in 15 minutes |
+| `MatrixAlertReceiverDown` | the alert receiver has no available replica for 5 minutes |
+| `MatrixAlertDeliveryFailing` | the alert receiver failed to join the room or to post a message in the last 15 minutes |
 
-Synapse exports metrics on port 9000 (`/_synapse/metrics`), scraped through the
-pod annotation. The bridges export none; the last two alerts come from logs.
+Synapse exports metrics on port 9000 (`/_synapse/metrics`) and the alert receiver
+on port 12345, both scraped through the pod annotation. The bridges export none;
+`MatrixBridgeLoggedOut` and `MatrixBridgeUnreachable` come from logs.
