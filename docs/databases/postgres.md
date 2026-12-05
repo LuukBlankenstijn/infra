@@ -13,18 +13,16 @@ credential. One map entry is the whole change:
 
 ```hcl
 postgres_databases = {
-  authentik        = { namespace = "authentik" }
-  bridge_signal    = { namespace = "matrix" }
-  bridge_whatsapp  = { namespace = "matrix" }
-  grafana          = { namespace = "observability" }
-  mas              = { namespace = "matrix" }
-  mautrix_signal   = { namespace = "beeper" }
-  mautrix_whatsapp = { namespace = "beeper" }
-  netbird          = { namespace = "netbird" }
-  netbird_events   = { namespace = "netbird" }
-  netbird_idp      = { namespace = "netbird" }
-  synapse          = { namespace = "matrix" }
-  vaultwarden      = { namespace = "vaultwarden" }
+  authentik       = { namespace = "authentik" }
+  bridge_signal   = { namespace = "matrix" }
+  bridge_whatsapp = { namespace = "matrix" }
+  grafana         = { namespace = "observability" }
+  mas             = { namespace = "matrix" }
+  netbird         = { namespace = "netbird" }
+  netbird_events  = { namespace = "netbird" }
+  netbird_idp     = { namespace = "netbird" }
+  synapse         = { namespace = "matrix" }
+  vaultwarden     = { namespace = "vaultwarden" }
 }
 ```
 

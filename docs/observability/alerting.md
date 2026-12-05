@@ -39,8 +39,8 @@ Loki's ruler sends to the same Alertmanager.
 | Flux, certificates, ingress, OpenBao, external-secrets, device certificates, the iroh relay on the edge, the MCP gateway and its servers | `rules/platform.yaml` |
 | Postgres, MariaDB, Longhorn, their backups and the weekly restore test | `rules/data.yaml` |
 | edge and home-gateway reporting, the printer's access point on home-gateway, disks, GPU, comin, the frp tunnel | `rules/infra.yaml` |
-| public endpoints probed from inside the cluster; Home Assistant, mosquitto, Ollama, tunnelrs, Beeper bridge, Synapse and Matrix bridge workloads | `rules/apps.yaml` |
-| bridges losing their chat-network login, Beeper bridges losing their websocket, Synapse failing to reach a bridge, from logs | `rules/apps-logs.yaml` (Loki) |
+| public endpoints probed from inside the cluster; Home Assistant, mosquitto, Ollama, tunnelrs, Synapse and Matrix bridge workloads | `rules/apps.yaml` |
+| bridges losing their chat-network login, Synapse failing to reach a bridge, from logs | `rules/apps-logs.yaml` (Loki) |
 | Alertmanager, rulers, ingestion, ntfy, the Matrix alert receiver, Alloy | `rules/meta.yaml` |
 | login failures and SSH logins, from logs | `rules/security.yaml` (Loki) |
 

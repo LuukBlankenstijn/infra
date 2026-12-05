@@ -36,7 +36,6 @@ Everything in `flux/50_apps`. Hostnames are under `luukblankenstijn.nl`.
 | App | Host | State |
 | --- | --- | --- |
 | Authentik | `auth` | Postgres `authentik` |
-| Beeper bridges | no ingress; outbound websocket to Beeper. See [Beeper bridges](apps/beeper.md) | Postgres `mautrix_whatsapp`, `mautrix_signal` |
 | Grafana | `grafana`; device ingest on `logs` and `metrics`, mTLS only | Postgres `grafana`; Loki and Mimir in buckets `luuk-loki`, `luuk-mimir` |
 | Grimmory | `grimmory` | MariaDB `grimmory`, Longhorn volumes `data`, `books` |
 | Home Assistant | `home-assistant`, mTLS only; zigbee2mqtt frontend on `zigbee2mqtt`, mTLS only; MQTT on `mqtt`, client certificate. See [Home Assistant](apps/home-assistant.md) | Longhorn volumes `config`, `mosquitto` |
