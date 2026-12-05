@@ -14,7 +14,7 @@ data:
       device_name: mautrix-signal
       note_to_self_avatar: mxc://maunium.net/REBIVrqjZwmaWpssCZpBlmlL
       location_format: 'https://www.google.com/maps/place/%[1]s,%[2]s'
-      extev_polls: false
+      extev_polls: true
       identity_change_notices: false
     bridge:
       command_prefix: '!signal'

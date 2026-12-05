@@ -158,6 +158,12 @@ with `--no-update` and never writes it. Secrets come from the environment
 
 Only `@luuk:luukblankenstijn.nl` may use the bridges (`bridge.permissions`).
 
+Polls depend on `network.extev_polls`. The Signal bridge has it on: a Signal
+poll arrives as a poll event, which Element shows with its options and votes.
+The WhatsApp bridge has it off and sends a poll as a text message with the
+question and the numbered options. The setting only affects polls that arrive
+after it is changed; polls bridged before stay text.
+
 ### Registration with Synapse
 
 Synapse knows a bridge through an appservice registration file. ExternalSecret
