@@ -76,6 +76,8 @@ in the Matrix room, and it does so before loading the group's history. A banned
 user cannot join, the bridge has to join a sender to post their old messages,
 and it gives up on the rest of that chat at the first refusal. With the ban
 refused, a removed member is simply not in the room, and their history loads.
+The bridge logs `Failed to update user membership` with `This event is not
+allowed in this context` for each refused ban and carries on.
 
 ### Accounts
 
@@ -152,6 +154,25 @@ the room. WhatsApp sends its history to a new linked device
 the phone offers to during linking. The bridge drops the history it received
 once a chat is loaded, so older messages only come back through a new link:
 `delete-all-portals`, `logout`, then `login` again.
+
+#### A chat that stops partway
+
+The bridge posts a chat's history one message at a time and gives up on the
+rest of that chat when Synapse refuses one (`Failed to send forward backfill`
+in the bridge log, with the reason). The unposted history stays in the bridge
+database, so the load can be repeated once the cause is gone:
+
+| Refusal | Cause | Remedy |
+| --- | --- | --- |
+| `Cannot join user who was banned` | a sender who was later removed from a Signal group | none needed with the [ban module](#bans-from-the-bridges); for a ban that already exists, unban the user in the room as the bridge bot |
+| `M_TOO_LARGE: event too large` | one message above Matrix's 65536-byte event limit | delete that row from `signalmeow_backup_message` (`chat_id` and `message_id` are in the log line); the message stays out of Matrix |
+
+For mautrix-signal, repeat the load by setting `chats_synced` to `false` in
+`user_login.metadata` of database `bridge_signal` and deleting the bridge pod.
+On start it goes through every chat that still has rows in
+`signalmeow_backup_chat` and posts what is missing. Messages that arrived in
+the meantime stay where they are, so the reloaded history sits after them in
+the room.
 
 ### Logging in to a chat network
 
