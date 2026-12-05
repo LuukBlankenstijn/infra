@@ -41,6 +41,7 @@ data:
       - /etc/synapse/appservices/whatsapp.yaml
       - /etc/synapse/appservices/signal.yaml
       - /etc/synapse/appservices/doublepuppet.yaml
+      - /etc/synapse/appservices/alerts.yaml
     modules:
       - module: bridge_bans.RejectBridgeBans
         config:

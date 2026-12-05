@@ -36,7 +36,8 @@ locals {
       edge_token                 = var.ntfy_heartbeat_token
     }
     "observability/alertmanager" = {
-      ntfy_token = local.ntfy_alertmanager_token
+      ntfy_token              = local.ntfy_alertmanager_token
+      matrix_webhook_password = random_password.alerts_webhook.result
     }
     "home-assistant/mqtt" = {
       home_assistant_password = random_password.mqtt_home_assistant.result
@@ -83,6 +84,9 @@ locals {
       encryption    = random_bytes.mas_encryption.hex
       matrix_secret = random_password.mas_matrix_secret.result
       rsa_key       = tls_private_key.mas.private_key_pem
+    }
+    "matrix/alerts" = {
+      webhook_password = random_password.alerts_webhook.result
     }
   }
 
@@ -184,6 +188,8 @@ resource "tls_private_key" "mas" {
 
 resource "random_password" "matrix_appservices" {
   for_each = toset([
+    "alerts_as_token",
+    "alerts_hs_token",
     "doublepuppet_as_token",
     "doublepuppet_hs_token",
     "signal_as_token",
@@ -194,6 +200,11 @@ resource "random_password" "matrix_appservices" {
     "whatsapp_pickle_key",
   ])
 
+  length  = 64
+  special = false
+}
+
+resource "random_password" "alerts_webhook" {
   length  = 64
   special = false
 }
