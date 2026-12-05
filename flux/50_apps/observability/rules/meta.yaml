@@ -51,6 +51,20 @@ spec:
             severity: critical
           annotations:
             summary: "ntfy is down; phone notifications are not delivered"
+        - alert: MatrixAlertReceiverDown
+          expr: max(kube_deployment_status_replicas_available{namespace="matrix",deployment="alertmanager-receiver"}) < 1 or absent(kube_deployment_status_replicas_available{namespace="matrix",deployment="alertmanager-receiver"})
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "The Matrix alert receiver has no available replica; alerts do not reach the Alerts room"
+        - alert: MatrixAlertDeliveryFailing
+          expr: sum(increase(matrix_alertmanager_receiver_send_failure_total[15m])) + sum(increase(matrix_alertmanager_receiver_join_room_failure_total[15m]) or vector(0)) > 0
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "The Matrix alert receiver failed to post {{ $value }} alerts in 15 minutes"
         - alert: AlloyConfigFailing
           expr: sum by (pod, controller_path) (alloy_component_controller_running_components{health_type!="healthy"}) > 0
           for: 15m

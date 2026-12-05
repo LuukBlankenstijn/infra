@@ -17,6 +17,8 @@ spec:
               matrix.luukblankenstijn.nl/role: bridge
         - podSelector:
             matchLabels: { app: mas }
+        - podSelector:
+            matchLabels: { app: alertmanager-receiver }
       ports:
         - port: 8008
     - from:
@@ -65,3 +67,20 @@ spec:
               kubernetes.io/metadata.name: observability
       ports:
         - port: 8081
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: alertmanager-receiver
+  namespace: matrix
+spec:
+  podSelector:
+    matchLabels: { app: alertmanager-receiver }
+  policyTypes: ["Ingress"]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: observability
+      ports:
+        - port: 12345

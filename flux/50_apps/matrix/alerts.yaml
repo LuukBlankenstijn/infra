@@ -1,0 +1,121 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: alertmanager-receiver
+  namespace: matrix
+data:
+  config.yaml: |
+    http:
+      port: 12345
+      metrics-enabled: true
+      basic-username: alertmanager
+      basic-password: ${WEBHOOK_PASSWORD}
+    matrix:
+      homeserver-url: http://synapse.matrix.svc:8008
+      user-id: "@alerts:luukblankenstijn.nl"
+      access-token: ${MATRIX_ACCESS_TOKEN}
+      room-mapping:
+        alerts: "!yD-7bK6P5woADE5PEumqdkydcmVq25l3BH-gwkSObI8"
+    templating:
+      computed-values:
+        - values:
+            icon: "🔵"
+            color: "#1971c2"
+        - values:
+            icon: "🟠"
+            color: "#e8590c"
+          when-matching-labels:
+            severity: warning
+        - values:
+            icon: "🟠"
+            color: "#e8590c"
+          when-matching-labels:
+            severity: error
+        - values:
+            icon: "🔴"
+            color: "#e03131"
+          when-matching-labels:
+            severity: critical
+        - values:
+            icon: "✅"
+            color: "#2f9e44"
+          when-matching-status: resolved
+      firing-template: |
+        <p>{{ .ComputedValues.icon }} <strong><font color="{{ .ComputedValues.color }}">{{ .Alert.Labels.severity | ToUpper }}</font></strong> <strong>{{ .Alert.Labels.alertname }}</strong>{{ if .Alert.Labels.group }} · {{ .Alert.Labels.group }}{{ end }}<br>{{ .Alert.Annotations.summary }}{{ if .Alert.Annotations.description }}<br><em>{{ .Alert.Annotations.description }}</em>{{ end }}</p>
+      resolved-template: |
+        <p>{{ .ComputedValues.icon }} <strong><font color="{{ .ComputedValues.color }}">RESOLVED</font></strong> <strong>{{ .Alert.Labels.alertname }}</strong>{{ if .Alert.Labels.group }} · {{ .Alert.Labels.group }}{{ end }}<br>{{ .Alert.Annotations.summary }}</p>
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: alertmanager-receiver
+  namespace: matrix
+spec:
+  type: ClusterIP
+  selector: { app: alertmanager-receiver }
+  ports:
+    - name: http
+      port: 12345
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: alertmanager-receiver
+  namespace: matrix
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels: { app: alertmanager-receiver }
+  template:
+    metadata:
+      labels: { app: alertmanager-receiver }
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "12345"
+    spec:
+      securityContext:
+        runAsUser: 65532
+        runAsGroup: 65532
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: alertmanager-receiver
+          image: docker.io/metio/matrix-alertmanager-receiver:2026.12.3
+          args: ["--config-path=/etc/receiver/config.yaml"]
+          ports:
+            - name: http
+              containerPort: 12345
+          envFrom:
+            - secretRef:
+                name: alertmanager-receiver
+          readinessProbe:
+            tcpSocket:
+              port: http
+          livenessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 30
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+          volumeMounts:
+            - name: config
+              mountPath: /etc/receiver
+              readOnly: true
+      volumes:
+        - name: config
+          configMap:
+            name: alertmanager-receiver
