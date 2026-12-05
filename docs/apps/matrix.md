@@ -88,8 +88,9 @@ an event arrived for a device but not its content.
 `mautrix-whatsapp` and `mautrix-signal`, one Deployment each, one replica,
 strategy `Recreate`, image `dock.mau.dev/mautrix/<bridge>`. A bridge holds the
 login to the chat network as a linked device and sees every message in plain
-text; between the bridge and the clients the rooms are encrypted
-(`encryption.default` and `require`).
+text. Bridged rooms are not encrypted (`encryption.default: false`): Element
+flags every message the bridge bot's device encrypts for another user, so the
+messages are stored readable in the `synapse` database and its backups.
 
 Synapse pushes events to the bridge over HTTP (Service `mautrix-<bridge>`), and
 the bridge calls Synapse's client API. The NetworkPolicies allow into Synapse

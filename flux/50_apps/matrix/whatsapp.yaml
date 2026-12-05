@@ -167,7 +167,7 @@ data:
     backfill:
       enabled: true
       max_initial_messages: 100000
-      max_catchup_messages: 500
+      max_catchup_messages: 100000
       unread_hours_threshold: 720
       threads:
         max_initial_messages: 50
@@ -183,8 +183,8 @@ data:
       allow_discovery: false
     encryption:
       allow: true
-      default: true
-      require: true
+      default: false
+      require: false
       appservice: false
       msc4190: true
       msc4392: false
@@ -224,7 +224,7 @@ metadata:
 spec:
   type: ClusterIP
   publishNotReadyAddresses: true
-  selector: { app: mautrix-whatsapp }
+  selector: {app: mautrix-whatsapp}
   ports:
     - name: http
       port: 29318
@@ -240,7 +240,7 @@ spec:
   strategy:
     type: Recreate
   selector:
-    matchLabels: { app: mautrix-whatsapp }
+    matchLabels: {app: mautrix-whatsapp}
   template:
     metadata:
       labels:
