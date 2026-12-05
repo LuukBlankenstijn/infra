@@ -13,13 +13,12 @@ let
       down="$STATE_DIRECTORY/down"
       misses="$STATE_DIRECTORY/misses"
 
-      watchdog_firing() {
+      active_alerts() {
         curl --silent --fail --max-time 30 \
           --cert ${tls.certFile} --key ${tls.keyFile} \
-          --get --data-urlencode 'filter=alertname="Watchdog"' \
+          --get --data-urlencode "filter=alertname=~\"$1\"" \
           --data 'active=true&silenced=false&inhibited=false' \
-          "https://metrics.luukblankenstijn.nl/alertmanager/api/v2/alerts" \
-          | jq --exit-status 'length > 0' >/dev/null
+          "https://metrics.luukblankenstijn.nl/alertmanager/api/v2/alerts"
       }
 
       answers() {
@@ -36,7 +35,12 @@ let
       }
 
       failed=""
-      watchdog_firing || failed="$failed no Watchdog alert is firing in the Alertmanager;"
+      if active_alerts 'Watchdog' | jq --exit-status 'length > 0' >/dev/null; then
+        active_alerts 'MatrixAlert.+|AlertmanagerNotificationsFailing' | jq --exit-status 'length == 0' >/dev/null \
+          || failed="$failed the Alertmanager reports that it cannot deliver alerts;"
+      else
+        failed="$failed no Watchdog alert is firing in the Alertmanager;"
+      fi
       answers https://matrix.luukblankenstijn.nl/_matrix/client/versions || failed="$failed Synapse does not answer;"
       answers https://account.luukblankenstijn.nl/.well-known/openid-configuration || failed="$failed the Matrix login service does not answer;"
 
@@ -44,7 +48,7 @@ let
         rm --force "$misses"
         if [ -e "$down" ]; then
           notify "Home alerting is back" 3 white_check_mark \
-            "The Alertmanager, Synapse and the Matrix login service answer again (down since $(cat "$down"))."
+            "Every check from the edge passes again (down since $(cat "$down"))."
           rm "$down"
         fi
         exit 0

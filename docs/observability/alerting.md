@@ -111,28 +111,29 @@ curl -XPOST -H 'Content-Type: application/json' \
 
 Everything above runs at home, so a dead home-server or home internet would be
 silent. The edge VPS checks from outside. Timer `home-heartbeat-check`
-(`nix/hosts/edge/heartbeat.nix`) runs every 5 minutes and asks home three
+(`nix/hosts/edge/heartbeat.nix`) runs every 5 minutes and asks home four
 things:
 
 | Check | Proves |
 | --- | --- |
 | `https://metrics.luukblankenstijn.nl/alertmanager/api/v2/alerts` lists a firing `Watchdog`, fetched with the edge's client certificate (`cfg.deviceCert`, read through group `device-cert`) | the tunnel, Traefik, Mimir's Alertmanager and the ruler work: kube-prometheus-stack's `Watchdog` always fires, and the Alertmanager drops it minutes after the ruler stops sending it |
+| the same URL lists no firing `MatrixAlertReceiverDown`, `MatrixAlertDeliveryFailing` or `AlertmanagerNotificationsFailing` | alerts get from the Alertmanager into the room; these three cannot report through the path they watch, so the edge reads them from the Alertmanager |
 | `https://matrix.luukblankenstijn.nl/_matrix/client/versions` answers | Synapse, where the alerts are posted, is up |
 | `https://account.luukblankenstijn.nl/.well-known/openid-configuration` answers | MAS is up, without which no client can read the room |
 
-The route for the first check is IngressRoute `alertmanager-alerts`
+The route for the first two checks is IngressRoute `alertmanager-alerts`
 (`flux/50_apps/observability/ingest/ingressroute.yaml`): only `GET` on that one
 path, behind TLS option `traefik/device-mtls`.
 
 When a check fails on two runs in a row, the timer posts once, at priority 5, to
 a topic on the public `https://ntfy.sh`, naming what failed, and posts again
-when all three pass. The topic name is `outside-alert-topic` in
+when all four pass. The topic name is `outside-alert-topic` in
 `secrets/edge.yaml`. Subscribe to it in the ntfy app on server
 `https://ntfy.sh`; anyone who knows the name can read it, so it is long and
 random and the messages say nothing beyond what is unreachable.
 
-It cannot report the edge itself being down, and it does not see whether the
-receiver's posts arrive; `MatrixAlertDeliveryFailing` covers that from inside.
+It cannot report the edge itself being down. A silence on one of those three
+alerts also hides it from the edge.
 
 ## Matrix room
 
