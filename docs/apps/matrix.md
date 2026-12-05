@@ -187,6 +187,14 @@ the phone offers to during linking. The bridge drops the history it received
 once a chat is loaded, so older messages only come back through a new link:
 `delete-all-portals`, `logout`, then `login` again.
 
+Old WhatsApp media that WhatsApp's servers no longer hold is not requested from
+the phone automatically (`history_sync.media_requests.auto_request_media:
+false`). Each request ends in an edit of the old message, dated at the time of
+the request and placed at the end of the room. Thousands of those hide the real
+messages behind them: Element stops loading the room and sorts it as active
+today. A single message's media can still be requested by reacting to it with
+♻️.
+
 #### A chat that stops partway
 
 The bridge posts a chat's history one message at a time and gives up on the

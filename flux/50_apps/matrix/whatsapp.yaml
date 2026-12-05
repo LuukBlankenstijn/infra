@@ -46,7 +46,7 @@ data:
           size_mb_limit: 512
           storage_quota_mb: 16384
         media_requests:
-          auto_request_media: true
+          auto_request_media: false
           request_method: immediate
           request_local_time: 120
           max_async_handle: 2
