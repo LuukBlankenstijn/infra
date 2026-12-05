@@ -68,6 +68,16 @@ locals {
       hs_token            = local.app_secrets.beeper.signal.hs_token
       provisioning_secret = local.app_secrets.beeper.provisioning_secret
     }
+    "matrix/synapse" = {
+      signing_key                = "ed25519 a_1 ${trimsuffix(trimsuffix(random_bytes.synapse_signing_key.base64, "="), "=")}"
+      macaroon_secret_key        = random_password.synapse["macaroon_secret_key"].result
+      form_secret                = random_password.synapse["form_secret"].result
+      registration_shared_secret = random_password.synapse["registration_shared_secret"].result
+      luuk_password              = random_password.synapse["luuk_password"].result
+    }
+    "matrix/appservices" = {
+      for name, password in random_password.matrix_appservices : name => password.result
+    }
   }
 
   namespace_policies = {
@@ -137,6 +147,33 @@ resource "random_bytes" "agents_gateway_session_key" {
 }
 
 resource "random_password" "agents_grafana_mcp_token" {
+  length  = 64
+  special = false
+}
+
+resource "random_bytes" "synapse_signing_key" {
+  length = 32
+}
+
+resource "random_password" "synapse" {
+  for_each = toset(["macaroon_secret_key", "form_secret", "registration_shared_secret", "luuk_password"])
+
+  length  = 64
+  special = false
+}
+
+resource "random_password" "matrix_appservices" {
+  for_each = toset([
+    "doublepuppet_as_token",
+    "doublepuppet_hs_token",
+    "signal_as_token",
+    "signal_hs_token",
+    "signal_pickle_key",
+    "whatsapp_as_token",
+    "whatsapp_hs_token",
+    "whatsapp_pickle_key",
+  ])
+
   length  = 64
   special = false
 }

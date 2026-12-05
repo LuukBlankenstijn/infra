@@ -408,6 +408,24 @@ spec:
               address = "mqtt.luukblankenstijn.nl:443"
               module  = "mqtts"
             }
+
+            target {
+              name    = "matrix-client"
+              address = "https://matrix.luukblankenstijn.nl/_matrix/client/versions"
+              module  = "https"
+            }
+
+            target {
+              name    = "matrix-federation"
+              address = "https://luukblankenstijn.nl/_matrix/federation/v1/version"
+              module  = "https"
+            }
+
+            target {
+              name    = "matrix-well-known"
+              address = "https://luukblankenstijn.nl/.well-known/matrix/server"
+              module  = "https"
+            }
           }
 
           discovery.relabel "blackbox" {

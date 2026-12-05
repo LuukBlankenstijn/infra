@@ -20,11 +20,11 @@ flowchart LR
 | What | Value |
 | --- | --- |
 | Server | Hetzner Cloud `edge`, type `cx22`, location `nbg1`, `49.12.197.36` |
-| DNS | `hertzner.luukblankenstijn.nl` A record to the server, `*.luukblankenstijn.nl` CNAME to that name, both unproxied |
+| DNS | `hertzner.luukblankenstijn.nl` and the apex `luukblankenstijn.nl` as A records to the server, `*.luukblankenstijn.nl` CNAME to `hertzner`, all unproxied |
 | OS | NixOS from `nixosConfigurations.edge` (`nix/hosts/edge`) |
 | Login | user `luuk`, keys from `https://github.com/LuukBlankenstijn.keys`, passwordless sudo, no root login, no passwords; see [NixOS hosts](../hosts.md) |
 
-`terraform/10_edge` owns the server, its Hetzner firewall and both DNS records.
+`terraform/10_edge` owns the server, its Hetzner firewall and these DNS records.
 `image`, `ssh_keys`, `user_data` and `public_net` are in `ignore_changes`, and
 the server has `prevent_destroy`; the operating system is entirely the NixOS
 configuration.

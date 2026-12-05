@@ -41,6 +41,7 @@ Everything in `flux/50_apps`. Hostnames are under `luukblankenstijn.nl`.
 | Grimmory | `grimmory` | MariaDB `grimmory`, Longhorn volumes `data`, `books` |
 | Home Assistant | `home-assistant`, mTLS only; zigbee2mqtt frontend on `zigbee2mqtt`, mTLS only; MQTT on `mqtt`, client certificate. See [Home Assistant](apps/home-assistant.md) | Longhorn volumes `config`, `mosquitto` |
 | Longhorn UI | `longhorn`, behind Authentik forward auth | - |
+| Matrix | `matrix`; `/.well-known/matrix` on the apex. See [Matrix](apps/matrix.md) | Postgres `synapse`, `bridge_whatsapp`, `bridge_signal`, Longhorn volume `media` |
 | Minecraft | Traefik entrypoints `minecraft` (25565/tcp) and `voicechat-udp` (24454/udp) on the node | Longhorn volume |
 | ntfy | `ntfy`, mTLS only | Longhorn volume `data` (SQLite) |
 | NetBird | `netbird` | Postgres `netbird`, `netbird_events`, `netbird_idp`, Longhorn volume `netbird-data` |

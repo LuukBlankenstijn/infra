@@ -1,0 +1,173 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: synapse
+  namespace: matrix
+data:
+  homeserver.yaml: |
+    server_name: luukblankenstijn.nl
+    public_baseurl: https://matrix.luukblankenstijn.nl/
+    serve_server_wellknown: true
+    report_stats: false
+    listeners:
+      - port: 8008
+        type: http
+        bind_addresses: ["0.0.0.0"]
+        x_forwarded: true
+        resources:
+          - names: [client, federation]
+            compress: false
+      - port: 9000
+        type: metrics
+        bind_addresses: ["0.0.0.0"]
+    enable_metrics: true
+    log_config: /etc/synapse/config/log.yaml
+    signing_key_path: /etc/synapse/secrets/signing.key
+    media_store_path: /data/media_store
+    max_upload_size: 100M
+    media_retention:
+      remote_media_lifetime: 30d
+    enable_registration: false
+    allow_public_rooms_over_federation: false
+    allow_public_rooms_without_auth: false
+    limit_remote_rooms:
+      enabled: true
+      complexity: 5.0
+      admins_can_join: false
+    trusted_key_servers:
+      - server_name: matrix.org
+    suppress_key_server_warning: true
+    app_service_config_files:
+      - /etc/synapse/appservices/whatsapp.yaml
+      - /etc/synapse/appservices/signal.yaml
+      - /etc/synapse/appservices/doublepuppet.yaml
+  log.yaml: |
+    version: 1
+    formatters:
+      precise:
+        format: "%(asctime)s %(levelname)s %(name)s:%(lineno)d %(message)s"
+    handlers:
+      console:
+        class: logging.StreamHandler
+        formatter: precise
+    root:
+      level: INFO
+      handlers: [console]
+    disable_existing_loggers: false
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: synapse
+  namespace: matrix
+spec:
+  type: ClusterIP
+  selector: { app: synapse }
+  ports:
+    - name: http
+      port: 8008
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: synapse
+  namespace: matrix
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels: { app: synapse }
+  template:
+    metadata:
+      labels: { app: synapse }
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "9000"
+        prometheus.io/path: /_synapse/metrics
+    spec:
+      securityContext:
+        runAsUser: 991
+        runAsGroup: 991
+        fsGroup: 991
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: synapse
+          image: ghcr.io/element-hq/synapse:v1.166.0
+          command:
+            - python
+            - -m
+            - synapse.app.homeserver
+            - --config-path=/etc/synapse/config/homeserver.yaml
+            - --config-path=/etc/synapse/database/database.yaml
+            - --config-path=/etc/synapse/secrets/secrets.yaml
+          ports:
+            - name: http
+              containerPort: 8008
+            - name: metrics
+              containerPort: 9000
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 30
+          startupProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 5
+            failureThreshold: 60
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 100m
+              memory: 512Mi
+            limits:
+              memory: 2Gi
+          volumeMounts:
+            - name: media
+              mountPath: /data
+            - name: config
+              mountPath: /etc/synapse/config
+              readOnly: true
+            - name: database
+              mountPath: /etc/synapse/database
+              readOnly: true
+            - name: secrets
+              mountPath: /etc/synapse/secrets
+              readOnly: true
+            - name: appservices
+              mountPath: /etc/synapse/appservices
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: media
+          persistentVolumeClaim:
+            claimName: media
+        - name: config
+          configMap:
+            name: synapse
+        - name: database
+          secret:
+            secretName: synapse-database
+        - name: secrets
+          secret:
+            secretName: synapse-secrets
+        - name: appservices
+          secret:
+            secretName: synapse-appservices
+        - name: tmp
+          emptyDir: {}

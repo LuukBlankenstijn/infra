@@ -60,3 +60,23 @@ spec:
           annotations:
             summary: "beeper/{{ $labels.deployment }} has no available replica"
             description: "Messages on that chat network do not reach Beeper and cannot be sent from it until the bridge runs again."
+    - name: matrix
+      labels:
+        group: apps
+      rules:
+        - alert: SynapseDown
+          expr: max(kube_deployment_status_replicas_available{namespace="matrix",deployment="synapse"}) < 1 or absent(kube_deployment_status_replicas_available{namespace="matrix",deployment="synapse"})
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Synapse has no available replica"
+            description: "No Matrix client can connect, federation stops and the bridges cannot deliver messages."
+        - alert: MatrixBridgeDown
+          expr: max by (deployment) (kube_deployment_status_replicas_available{namespace="matrix",deployment=~"mautrix-.+"}) < 1 or absent(kube_deployment_status_replicas_available{namespace="matrix",deployment="mautrix-whatsapp"}) or absent(kube_deployment_status_replicas_available{namespace="matrix",deployment="mautrix-signal"})
+          for: 10m
+          labels:
+            severity: critical
+          annotations:
+            summary: "matrix/{{ $labels.deployment }} has no available replica"
+            description: "Messages on that chat network do not reach Matrix and cannot be sent from it until the bridge runs again."

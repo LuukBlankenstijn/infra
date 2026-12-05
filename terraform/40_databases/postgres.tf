@@ -1,12 +1,15 @@
 locals {
   postgres_databases = {
     authentik        = { namespace = "authentik" }
+    bridge_signal    = { namespace = "matrix" }
+    bridge_whatsapp  = { namespace = "matrix" }
     grafana          = { namespace = "observability" }
     mautrix_signal   = { namespace = "beeper" }
     mautrix_whatsapp = { namespace = "beeper" }
     netbird          = { namespace = "netbird" }
     netbird_events   = { namespace = "netbird" }
     netbird_idp      = { namespace = "netbird" }
+    synapse          = { namespace = "matrix" }
     vaultwarden      = { namespace = "vaultwarden" }
   }
 

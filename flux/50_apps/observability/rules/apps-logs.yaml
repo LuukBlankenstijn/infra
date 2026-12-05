@@ -24,3 +24,21 @@ spec:
             severity: warning
           annotations:
             summary: "{{ $labels.app }} lost its websocket to Beeper {{ $value }} times in 30 minutes"
+    - name: matrix
+      rules:
+        - alert: MatrixBridgeLoggedOut
+          expr: sum by (app) (count_over_time({namespace="matrix", app=~"mautrix-.+"} |= "Sent new bridge state" | json state="bridge_state.state_event" | state=~"BAD_CREDENTIALS|LOGGED_OUT" [1h])) > 0
+          labels:
+            group: apps
+            severity: critical
+          annotations:
+            summary: "{{ $labels.app }} lost its login on the chat network"
+            description: "Log in again through the bridge bot. The alert clears an hour after the event, whether or not the login was restored."
+        - alert: MatrixBridgeUnreachable
+          expr: sum(count_over_time({namespace="matrix", app="synapse"} |= "push_bulk to " |~ "threw exception|received code" [15m])) > 10
+          labels:
+            group: apps
+            severity: warning
+          annotations:
+            summary: "Synapse failed to deliver events to a bridge {{ $value }} times in 15 minutes"
+            description: "Messages sent from Matrix do not reach the chat network until the bridge answers again; Synapse retries by itself."
