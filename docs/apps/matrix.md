@@ -192,8 +192,8 @@ the phone automatically (`history_sync.media_requests.auto_request_media:
 false`). Each request ends in an edit of the old message, dated at the time of
 the request and placed at the end of the room. Thousands of those hide the real
 messages behind them: Element stops loading the room and sorts it as active
-today. A single message's media can still be requested by reacting to it with
-♻️.
+today. Such media shows as a notice in the chat and has to be viewed in
+WhatsApp.
 
 #### A chat that stops partway
 
