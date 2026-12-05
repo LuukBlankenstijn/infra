@@ -45,6 +45,13 @@ data:
       - module: bridge_bans.RejectBridgeBans
         config:
           sender: '@(signal|whatsapp)bot:luukblankenstijn\.nl'
+    matrix_authentication_service:
+      enabled: true
+      endpoint: http://mas.matrix.svc:8080/
+      secret_path: /etc/synapse/secrets/mas-secret
+    experimental_features:
+      msc4108_enabled: true
+      msc4388_mode: open
   log.yaml: |
     version: 1
     formatters:
@@ -98,7 +105,7 @@ metadata:
   name: synapse
   namespace: matrix
 spec:
-  replicas: 1
+  replicas: 0
   strategy:
     type: Recreate
   selector:

@@ -426,6 +426,12 @@ spec:
               address = "https://luukblankenstijn.nl/.well-known/matrix/server"
               module  = "https"
             }
+
+            target {
+              name    = "matrix-account"
+              address = "https://account.luukblankenstijn.nl/.well-known/openid-configuration"
+              module  = "https"
+            }
           }
 
           discovery.relabel "blackbox" {

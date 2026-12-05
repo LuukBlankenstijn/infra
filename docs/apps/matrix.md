@@ -27,7 +27,7 @@ filesystem) with three config files that Synapse merges:
 | --- | --- | --- |
 | `config/homeserver.yaml` | ConfigMap `synapse` | everything that is not secret |
 | `database/database.yaml` | ExternalSecret `synapse-database`, OpenBao `postgres/matrix/synapse` | the `database` block, `sslmode=verify-full` |
-| `secrets/secrets.yaml`, `secrets/signing.key` | ExternalSecret `synapse-secrets`, OpenBao `secret/matrix/synapse` | macaroon, form and registration secrets; the server's signing key |
+| `secrets/secrets.yaml`, `secrets/signing.key`, `secrets/mas-secret` | ExternalSecret `synapse-secrets`, OpenBao `secret/matrix/synapse` | macaroon, form and registration secrets; the server's signing key; the secret shared with MAS |
 
 `terraform/40_openbao-config` generates all of them. The signing key is the
 server's identity towards other servers: it lives in the OpenTofu state and
@@ -51,8 +51,10 @@ arrives on the apex. The apex is an A record to the edge (see
 
 | Route | To |
 | --- | --- |
+| `matrix.luukblankenstijn.nl`, paths `/_matrix/client/*/login`, `logout` and `refresh` | MAS 8080 |
 | `matrix.luukblankenstijn.nl`, paths `/_matrix` and `/_synapse/client` | Synapse 8008 |
 | `luukblankenstijn.nl`, paths `/.well-known/matrix` and `/_matrix` | Synapse 8008 |
+| `account.luukblankenstijn.nl` | MAS 8080 |
 
 The admin API (`/_synapse/admin`) has no route; use
 `kubectl -n matrix port-forward deploy/synapse 8008`.
@@ -79,14 +81,44 @@ refused, a removed member is simply not in the room, and their history loads.
 The bridge logs `Failed to update user membership` with `This event is not
 allowed in this context` for each refused ban and carries on.
 
+### Login
+
+Synapse does not handle logins itself. They are delegated to the Matrix
+Authentication Service (MAS, `flux/50_apps/matrix/mas.yaml`, image
+`ghcr.io/element-hq/matrix-authentication-service`): one replica with its own
+Postgres database `mas`. Synapse asks MAS whether an access token is valid
+(`matrix_authentication_service` in `homeserver.yaml`), and MAS creates users
+and devices in Synapse; both use the secret `mas_secret`. When MAS is down no
+client can log in or sync. The bridges authenticate to Synapse with their own
+tokens and keep working.
+
+| MAS file | From | Holds |
+| --- | --- | --- |
+| `config/config.yaml` | ConfigMap `mas` | listeners, the Synapse connection, password schemes |
+| `database/database.yaml` | ExternalSecret `mas-database`, OpenBao `postgres/matrix/mas` | the `database` block, `ssl_mode: verify-full` |
+| `secrets/encryption`, `secrets/rsa.pem`, `secrets/matrix-secret` | ExternalSecret `mas-secrets`, OpenBao `secret/matrix/mas` | the key MAS encrypts its database fields with, its token signing key, the secret shared with Synapse |
+
+`terraform/40_openbao-config` generates them. The encryption key must never
+change: MAS cannot read its database without it.
+
+Clients log in on `https://account.luukblankenstijn.nl`, where sessions and
+devices can also be reviewed and signed out. A signed-in Element X can sign in
+a new device by QR code; Synapse relays that exchange (`msc4108_enabled`,
+`msc4388_mode` under `experimental_features`).
+Clients that only know the old Matrix login get it from MAS on the three
+`login`, `logout` and `refresh` paths.
+
+Bcrypt (scheme 1) is kept for the password hashes that came from Synapse; MAS
+rehashes a password with argon2id at the next login.
+
 ### Accounts
 
-Registration is closed. An account is created with the registration secret:
+Registration is closed. An account is created in MAS:
 
 ```sh
-kubectl -n matrix exec deploy/synapse -- register_new_matrix_user \
-  -c /etc/synapse/secrets/secrets.yaml -u <name> -p <password> --no-admin \
-  http://localhost:8008
+kubectl -n matrix exec -it deploy/mas -- mas-cli \
+  --config=/etc/mas/config/config.yaml --config=/etc/mas/database/database.yaml \
+  manage register-user <name>
 ```
 
 The password of `luuk` is `luuk_password` in OpenBao `secret/matrix/synapse`.
@@ -197,8 +229,9 @@ device when the phone has been offline for about two weeks.
 
 | Alert | Fires when |
 | --- | --- |
-| `PublicEndpointDown` | the client API, the federation API or the apex `.well-known` is unreachable from the internet side |
+| `PublicEndpointDown` | the client API, the federation API, the apex `.well-known` or the MAS discovery document is unreachable from the internet side |
 | `SynapseDown` | Synapse has no available replica for 5 minutes |
+| `MatrixAuthenticationServiceDown` | MAS has no available replica for 5 minutes |
 | `MatrixBridgeDown` | a bridge Deployment has no available replica for 10 minutes |
 | `MatrixBridgeLoggedOut` | a bridge reported `BAD_CREDENTIALS` or `LOGGED_OUT` for a chat-network login in the last hour |
 | `MatrixBridgeUnreachable` | Synapse failed to deliver events to a bridge more than ten times in 15 minutes |

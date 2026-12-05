@@ -74,9 +74,15 @@ locals {
       form_secret                = random_password.synapse["form_secret"].result
       registration_shared_secret = random_password.synapse["registration_shared_secret"].result
       luuk_password              = random_password.synapse["luuk_password"].result
+      mas_secret                 = random_password.mas_matrix_secret.result
     }
     "matrix/appservices" = {
       for name, password in random_password.matrix_appservices : name => password.result
+    }
+    "matrix/mas" = {
+      encryption    = random_bytes.mas_encryption.hex
+      matrix_secret = random_password.mas_matrix_secret.result
+      rsa_key       = tls_private_key.mas.private_key_pem
     }
   }
 
@@ -160,6 +166,20 @@ resource "random_password" "synapse" {
 
   length  = 64
   special = false
+}
+
+resource "random_bytes" "mas_encryption" {
+  length = 32
+}
+
+resource "random_password" "mas_matrix_secret" {
+  length  = 64
+  special = false
+}
+
+resource "tls_private_key" "mas" {
+  algorithm = "RSA"
+  rsa_bits  = 2048
 }
 
 resource "random_password" "matrix_appservices" {

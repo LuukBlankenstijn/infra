@@ -7,6 +7,12 @@ spec:
   entryPoints:
     - websecure
   routes:
+    - match: Host(`matrix.luukblankenstijn.nl`) && PathRegexp(`^/_matrix/client/[^/]+/(login|logout|refresh)$`)
+      kind: Rule
+      priority: 1000
+      services:
+        - name: mas
+          port: 8080
     - match: Host(`matrix.luukblankenstijn.nl`) && (PathPrefix(`/_matrix`) || PathPrefix(`/_synapse/client`))
       kind: Rule
       services:
@@ -17,3 +23,8 @@ spec:
       services:
         - name: synapse
           port: 8008
+    - match: Host(`account.luukblankenstijn.nl`)
+      kind: Rule
+      services:
+        - name: mas
+          port: 8080
