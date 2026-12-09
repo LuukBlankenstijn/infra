@@ -1,6 +1,6 @@
 # CI runners
 
-Self-hosted GitHub Actions runners for every repository of `LuukBlankenstijn`,
+Self-hosted GitHub Actions runners for the repositories of `LuukBlankenstijn`,
 with one Nix store that all of them share. They run in namespace `ci`
 (`flux/50_apps/ci`); the runner controller is in `arc-systems`
 (`flux/20_controllers/arc`).
@@ -46,10 +46,12 @@ entry of its `inputs` into a HelmRelease `runners-<repo>` of chart
 | All of `ci` | ResourceQuota `ci`: 22 GiB of memory limits, which is the daemon plus two runners |
 | User | 1001, no capabilities, no privilege escalation |
 
-A job that does not fit under the quota waits until a running one ends.
+The quota caps all runners together; a runner pod that would exceed it is not
+created.
 
-A new repository is one line in `inputs`. Archived repositories and forks are
-left out.
+A repository gets runners when it is an entry in `inputs`: currently every
+repository of the account that is neither a fork nor archived. The GitHub App
+is installed on all repositories, so a new one needs only that line.
 
 ### GitHub App
 
@@ -98,8 +100,11 @@ NetworkPolicy `ci` admits no ingress to any pod in the namespace. Egress is
 limited to DNS, Traefik (for `cache` and `s3`, which
 [resolve to Traefik inside the cluster](../cluster/garage.md#names-inside-the-cluster)),
 niks3, and the internet; private ranges (`10/8`, `100.64/10`, `172.16/12`,
-`192.168/16`) are blocked, so jobs cannot reach the LAN or other cluster
-services.
+`192.168/16`) are excluded, so jobs cannot reach other cluster services. The
+policy does not cover the node itself: a job can reach ports that
+`home-server` serves on its own addresses, such as Traefik on
+`192.168.1.78:443`, the Kubernetes API and kubelet (both authenticated) and
+the node's metrics exporters.
 
 ## Alerts
 
