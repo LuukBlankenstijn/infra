@@ -9,12 +9,6 @@ locals {
       vault_policy.mariadb[name].name if database.namespace == namespace
     ]
   }
-
-  mariadb_privileges = [
-    "SELECT", "INSERT", "UPDATE", "DELETE", "CREATE", "DROP", "REFERENCES", "INDEX", "ALTER",
-    "CREATE TEMPORARY TABLES", "LOCK TABLES", "EXECUTE", "CREATE VIEW", "SHOW VIEW",
-    "CREATE ROUTINE", "ALTER ROUTINE", "EVENT", "TRIGGER", "DELETE HISTORY", "SHOW CREATE ROUTINE",
-  ]
 }
 
 resource "random_password" "mariadb" {
@@ -45,7 +39,7 @@ resource "mysql_grant" "app" {
   user       = mysql_user.app[each.key].user
   host       = mysql_user.app[each.key].host
   database   = mysql_database.app[each.key].name
-  privileges = local.mariadb_privileges
+  privileges = ["ALL PRIVILEGES"]
 }
 
 resource "vault_mount" "mariadb" {

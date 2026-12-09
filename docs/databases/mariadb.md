@@ -19,16 +19,19 @@ mariadb_databases = {
 ```
 
 Per entry the root generates a 32-character password, creates user `<name>@%`
-with `REQUIRE SSL`, the database, and a grant of the application privileges on
-it, then writes `username`, `password`, `dbname`, `host`
+with `REQUIRE SSL`, the database, and a grant of `ALL PRIVILEGES` on it, then
+writes `username`, `password`, `dbname`, `host`
 (`mariadb.luukblankenstijn.nl`) and `port` to OpenBao
 `mariadb/<namespace>/<database>`. The namespace reads it through its `mariadb`
 SecretStore (role `mariadb-<namespace>`).
 
 OpenTofu connects as `provisioner`. The operator creates that user with a
 generated password in Secret `mariadb/mariadb-provisioner`, and the `Grant`
-`provisioner` gives it the same privileges on `*.*` plus `CREATE USER`, with
-grant option.
+`provisioner` gives it every database-level privilege on `*.*` plus
+`CREATE USER`, with grant option, which is what lets it grant `ALL PRIVILEGES`
+on one database. MariaDB stores a grant of every database-level privilege as
+`ALL PRIVILEGES`, so the application grant is written that way to keep plans
+empty.
 
 ## TLS
 
