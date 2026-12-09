@@ -89,6 +89,11 @@ locals {
     "matrix/alerts" = {
       webhook_password = random_password.alerts_webhook.result
     }
+    "ci/github-app" = {
+      github_app_id              = local.app_secrets.github_runners.app_id
+      github_app_installation_id = local.app_secrets.github_runners.installation_id
+      github_app_private_key     = local.app_secrets.github_runners.private_key
+    }
   }
 
   namespace_policies = {

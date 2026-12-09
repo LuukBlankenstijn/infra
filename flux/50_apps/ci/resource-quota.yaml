@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: ci
+  namespace: ci
+spec:
+  hard:
+    limits.memory: 22Gi

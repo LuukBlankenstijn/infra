@@ -80,6 +80,7 @@ nav:
       - tunnelrs: apps/tunnelrs.md
       - memo: apps/memo.md
       - niks3: apps/niks3.md
+      - CI runners: apps/ci.md
   - Databases:
       - Postgres: databases/postgres.md
       - MariaDB: databases/mariadb.md

@@ -90,6 +90,52 @@ spec:
           annotations:
             summary: "niks3 garbage collection has not succeeded for over 30 hours"
             description: "The CronJob runs at 03:00. Without it the Garage bucket niks3 only grows until GarageVolumeFilling fires."
+    - name: ci
+      labels:
+        group: apps
+      rules:
+        - alert: NixDaemonDown
+          expr: max(kube_deployment_status_replicas_available{namespace="ci",deployment="nix-daemon"}) < 1 or absent(kube_deployment_status_replicas_available{namespace="ci",deployment="nix-daemon"})
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "The CI Nix daemon has no available replica"
+            description: "Every Nix step on the home runners fails: runners reach the store only through the daemon's socket on PVC ci/nix-store."
+        - alert: NixStoreFull
+          expr: max(1 - kubelet_volume_stats_available_bytes{namespace="ci",persistentvolumeclaim="nix-store"} / kubelet_volume_stats_capacity_bytes{namespace="ci",persistentvolumeclaim="nix-store"}) > 0.95
+          for: 30m
+          labels:
+            severity: warning
+          annotations:
+            summary: "The CI Nix store is {{ $value | humanizePercentage }} full"
+            description: "The daemon collects garbage below 10G free (min-free in flux/50_apps/ci/nix.conf), so this means live paths fill the volume. Grow PVC ci/nix-store."
+        - alert: RunnerControllerDown
+          expr: max(kube_deployment_status_replicas_available{namespace="arc-systems"}) < 1 or absent(kube_deployment_status_replicas_available{namespace="arc-systems"})
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "The GitHub Actions runner controller has no available replica"
+            description: "No listener or runner pod is created or cleaned up; jobs for runs-on: home stay queued."
+        - alert: RunnerListenerMissing
+          expr: |
+            group by (name) (gha_desired_runners offset 1h) unless group by (name) (gha_desired_runners)
+            or absent(gha_desired_runners)
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Runner scale set {{ $labels.name }} reports no metrics"
+            description: "Its listener in arc-systems is gone or cannot reach GitHub, so jobs for that repository stay queued. Check the HelmRelease runners-<repo> in ci and the GitHub App luuk-home-runners."
+        - alert: RunnerJobsNotStarting
+          expr: max by (name) (gha_assigned_jobs - gha_running_jobs) > 0
+          for: 30m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Jobs for {{ $labels.name }} are assigned but not running for 30 minutes"
+            description: "Runner pods are not starting: ResourceQuota ci (22Gi of memory limits) is used up, the image does not pull, or the store PVC does not mount."
     - name: matrix
       labels:
         group: apps

@@ -1,0 +1,63 @@
+githubConfigSecret: github-app
+controllerServiceAccount:
+  namespace: arc-systems
+  name: arc-gha-rs-controller
+scaleSetLabels:
+  - home
+minRunners: 0
+maxRunners: 2
+listenerTemplate:
+  spec:
+    containers:
+      - name: listener
+        resources:
+          requests:
+            cpu: 5m
+            memory: 24Mi
+          limits:
+            memory: 96Mi
+template:
+  spec:
+    securityContext:
+      runAsUser: 1001
+      runAsGroup: 1001
+      fsGroup: 1001
+    containers:
+      - name: runner
+        image: ghcr.io/actions/actions-runner:2.338.2
+        command: ["/home/runner/run.sh"]
+        env:
+          - name: NIX_REMOTE
+            value: daemon
+          - name: NIX_CONFIG
+            value: experimental-features = nix-command flakes
+          - name: PATH
+            value: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/nix/var/nix/profiles/default/bin
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop: ["ALL"]
+        resources:
+          requests:
+            cpu: 500m
+            memory: 1Gi
+          limits:
+            cpu: "4"
+            memory: 6Gi
+        volumeMounts:
+          - name: nix
+            mountPath: /nix/store
+            subPath: store
+            readOnly: true
+          - name: nix
+            mountPath: /nix/var/nix/daemon-socket
+            subPath: var/nix/daemon-socket
+            readOnly: true
+          - name: nix
+            mountPath: /nix/var/nix/profiles
+            subPath: var/nix/profiles
+            readOnly: true
+    volumes:
+      - name: nix
+        persistentVolumeClaim:
+          claimName: nix-store

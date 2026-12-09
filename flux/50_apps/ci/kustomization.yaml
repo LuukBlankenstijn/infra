@@ -1,0 +1,22 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: ci
+resources:
+  - namespace.yaml
+  - resource-quota.yaml
+  - network-policy.yaml
+  - secret-stores.yaml
+  - external-secrets.yaml
+  - nix-store.yaml
+  - nix-daemon.yaml
+  - helm-repo.yaml
+  - runners.yaml
+configMapGenerator:
+  - name: nix-conf
+    files:
+      - nix.conf
+  - name: runner-values
+    files:
+      - values.yaml=runner-values.yaml
+    options:
+      disableNameSuffixHash: true

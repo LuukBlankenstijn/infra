@@ -39,7 +39,7 @@ Loki's ruler sends to the same Alertmanager.
 | Flux, certificates, ingress, OpenBao, external-secrets, device certificates, the iroh relay on the edge, the MCP gateway and its servers | `rules/platform.yaml` |
 | Postgres, MariaDB, Longhorn, Garage, their backups and the weekly restore test | `rules/data.yaml` |
 | edge and home-gateway reporting, the printer's access point on home-gateway, disks, GPU, comin, the frp tunnel | `rules/infra.yaml` |
-| public endpoints probed from inside the cluster; Home Assistant, mosquitto, Ollama, tunnelrs, memo, niks3, Synapse and Matrix bridge workloads | `rules/apps.yaml` |
+| public endpoints probed from inside the cluster; Home Assistant, mosquitto, Ollama, tunnelrs, memo, niks3, the CI runners and their Nix daemon, Synapse and Matrix bridge workloads | `rules/apps.yaml` |
 | bridges losing their chat-network login, Synapse failing to reach a bridge, from logs | `rules/apps-logs.yaml` (Loki) |
 | Alertmanager, rulers, ingestion, ntfy, the Matrix alert receiver, Alloy | `rules/meta.yaml` |
 | login failures and SSH logins, from logs | `rules/security.yaml` (Loki) |
@@ -229,7 +229,7 @@ Beyond the jobs in [In-cluster collection](index.md#in-cluster-collection):
 | MariaDB | mysqld-exporter deployed by mariadb-operator (`spec.metrics.enabled`) |
 | MariaDB and Longhorn backup schedule | kube-state-metrics Job and CronJob metrics |
 | Longhorn | chart ServiceMonitor |
-| OpenBao, external-secrets, Authentik, mariadb-operator, CNPG operator, CoreDNS | ServiceMonitors / PodMonitors |
+| OpenBao, external-secrets, Authentik, mariadb-operator, CNPG operator, CoreDNS, the GitHub Actions runner controller and its listeners | ServiceMonitors / PodMonitors |
 | comin, disk SMART, GPU on `home-server` | NixOS exporters on the node (`nix/hosts/home-server`), scraped by `alloy-metrics` on ports 4243, 9633 and 9835 |
 | The printer's access point | `node_network_up{host="home-gateway", device="uap0"}` from the Pi's Alloy; `PrinterAccessPointDown` |
 | comin and frps on `edge`, comin on `home-gateway`; `up{job="node-exporter"}` per host, which `EdgeNotReporting` and `HomeGatewayNotReporting` watch | the host's Alloy (`cfg.services.alloy.scrapeTargets`) |
