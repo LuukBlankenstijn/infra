@@ -1,0 +1,85 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: niks3
+  namespace: niks3
+spec:
+  releaseName: niks3
+  interval: 1h
+  chart:
+    spec:
+      chart: niks3
+      version: "1.19.0"
+      sourceRef:
+        kind: HelmRepository
+        name: niks3
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    remediation:
+      retries: 3
+  valuesFrom:
+    - kind: ConfigMap
+      name: niks3-signing
+      valuesKey: public-key
+      targetPath: signing.publicKey
+    - kind: Secret
+      name: niks3-s3
+      valuesKey: endpoint
+      targetPath: s3.endpoint
+    - kind: Secret
+      name: niks3-s3
+      valuesKey: bucket
+      targetPath: s3.bucket
+    - kind: Secret
+      name: niks3-s3
+      valuesKey: region
+      targetPath: s3.region
+  values:
+    cacheURL: https://cache.luukblankenstijn.nl
+    readProxy:
+      enabled: true
+      redirectTTL: 15m
+    database:
+      existingSecret: niks3-db
+    s3:
+      bucketLookup: path
+      useSSL: false
+      publicURL: https://s3.luukblankenstijn.nl
+      existingSecret: niks3-s3
+    auth:
+      existingSecret: niks3-token
+      oidcProviders:
+        github:
+          issuer: https://token.actions.githubusercontent.com
+          audience: https://cache.luukblankenstijn.nl
+          bound_claims:
+            repository_owner_id:
+              - "121433746"
+            ref:
+              - refs/heads/main
+            event_name:
+              - push
+              - workflow_dispatch
+              - schedule
+          scopes:
+            - write
+    signing:
+      program: /bin/niks3-openbao-signer
+      existingSecret: niks3-signer-token
+    extraEnv:
+      - name: NIKS3_OPENBAO_ADDR
+        value: http://openbao-active.openbao.svc:8200
+      - name: NIKS3_OPENBAO_TOKEN_FILE
+        value: /secrets/signing/token
+      - name: NIKS3_OPENBAO_KEY
+        value: niks3
+      - name: NIKS3_OPENBAO_SIGNATURE_NAME
+        valueFrom:
+          configMapKeyRef:
+            name: niks3-signing
+            key: signature-name
+    podAnnotations:
+      prometheus.io/scrape: "true"
+      prometheus.io/port: "5751"

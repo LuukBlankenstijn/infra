@@ -35,6 +35,8 @@ resource "garage_key" "this" {
 
   name          = each.key
   never_expires = true
+
+  depends_on = [garage_layout_node.garage_0]
 }
 
 resource "garage_bucket_permission" "this" {

@@ -68,6 +68,28 @@ spec:
           annotations:
             summary: "{{ $labels.instance }} is not reachable on its memo TCP port from the internet side"
             description: "The probe goes through the edge's frps and the frpc tunnel. Check the frpc proxies memo-syncthing and memo-relay, and that the edge's forwardedTcp includes 22000 and 22067."
+    - name: niks3
+      labels:
+        group: apps
+      rules:
+        - alert: Niks3Down
+          expr: max(kube_deployment_status_replicas_available{namespace="niks3",deployment="niks3"}) < 1 or absent(kube_deployment_status_replicas_available{namespace="niks3",deployment="niks3"})
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "niks3 has no available replica"
+            description: "cache.luukblankenstijn.nl serves nothing: Nix clients fall back to building, and CI pushes fail."
+        - alert: Niks3GCStale
+          expr: |
+            time() - max(kube_cronjob_status_last_successful_time{namespace="niks3"}) > 30 * 3600
+            or (absent(kube_cronjob_status_last_successful_time{namespace="niks3"}) and on () time() - max(kube_cronjob_created{namespace="niks3"}) > 30 * 3600)
+          for: 30m
+          labels:
+            severity: warning
+          annotations:
+            summary: "niks3 garbage collection has not succeeded for over 30 hours"
+            description: "The CronJob runs at 03:00. Without it the bucket luuk-niks3 only grows."
     - name: matrix
       labels:
         group: apps

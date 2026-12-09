@@ -1,0 +1,9 @@
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: HelmRepository
+metadata:
+  name: niks3
+  namespace: niks3
+spec:
+  type: oci
+  interval: 24h
+  url: oci://ghcr.io/mic92/charts

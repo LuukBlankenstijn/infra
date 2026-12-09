@@ -422,6 +422,18 @@ spec:
             }
 
             target {
+              name    = "niks3"
+              address = "https://cache.luukblankenstijn.nl/nix-cache-info"
+              module  = "https"
+            }
+
+            target {
+              name    = "garage"
+              address = "https://s3.luukblankenstijn.nl/"
+              module  = "https"
+            }
+
+            target {
               name    = "matrix-client"
               address = "https://matrix.luukblankenstijn.nl/_matrix/client/versions"
               module  = "https"
