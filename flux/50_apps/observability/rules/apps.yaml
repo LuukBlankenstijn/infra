@@ -89,7 +89,7 @@ spec:
             severity: warning
           annotations:
             summary: "niks3 garbage collection has not succeeded for over 30 hours"
-            description: "The CronJob runs at 03:00. Without it the bucket luuk-niks3 only grows."
+            description: "The CronJob runs at 03:00. Without it the Garage bucket niks3 only grows until GarageVolumeFilling fires."
     - name: matrix
       labels:
         group: apps
