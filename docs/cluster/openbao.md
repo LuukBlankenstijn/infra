@@ -64,7 +64,7 @@ The KV v2 mounts are owned by one root each:
 | Mount | Type | Contents |
 | --- | --- | --- |
 | `pki-devices` | PKI | root CA `Home device CA`; signs only the intermediates |
-| `pki-hosts` | PKI | intermediate for host client certificates; one role per host |
+| `pki-hosts` | PKI | intermediate for host client certificates; one role per host, plus `memo-server` for the [memo](../apps/memo.md) server peer |
 | `pki-phone-<name>` | PKI | one intermediate and one client certificate per phone |
 | `auth/approle` | auth | AppRole `device-<host>` per host, allowed only `pki-hosts/issue/<host>` |
 

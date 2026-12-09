@@ -48,6 +48,26 @@ spec:
           annotations:
             summary: "tunnelrs/{{ $labels.deployment }} has no available replica"
             description: "Without the server every tunneled hostname fails; without the operator new or withdrawn routes do not reach Traefik."
+    - name: memo
+      labels:
+        group: apps
+      rules:
+        - alert: MemoWorkloadDown
+          expr: max by (deployment) (kube_deployment_status_replicas_available{namespace="memo"}) < 1 or absent(kube_deployment_status_replicas_available{namespace="memo",deployment="registry"}) or absent(kube_deployment_status_replicas_available{namespace="memo",deployment="discovery"}) or absent(kube_deployment_status_replicas_available{namespace="memo",deployment="relay"}) or absent(kube_deployment_status_replicas_available{namespace="memo",deployment="syncthing"})
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "memo/{{ $labels.deployment }} has no available replica"
+            description: "registry: devices cannot join or see each other; discovery or relay: devices behind NAT may not find or reach each other; syncthing: the encrypted server copy stops updating."
+        - alert: MemoTunnelDown
+          expr: probe_success{job="blackbox", instance=~"sync.luukblankenstijn.nl|st-relay.luukblankenstijn.nl"} == 0 or absent(probe_success{job="blackbox", instance="sync.luukblankenstijn.nl"}) or absent(probe_success{job="blackbox", instance="st-relay.luukblankenstijn.nl"})
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "{{ $labels.instance }} is not reachable on its memo TCP port from the internet side"
+            description: "The probe goes through the edge's frps and the frpc tunnel. Check the frpc proxies memo-syncthing and memo-relay, and that the edge's forwardedTcp includes 22000 and 22067."
     - name: matrix
       labels:
         group: apps

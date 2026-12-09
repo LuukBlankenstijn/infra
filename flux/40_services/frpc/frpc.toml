@@ -22,3 +22,17 @@ localIP = "traefik-traefik.traefik.svc.cluster.local"
 localPort = 80
 remotePort = 80
 transport.proxyProtocolVersion = "v2"
+
+[[proxies]]
+name = "memo-syncthing"
+type = "tcp"
+localIP = "syncthing.memo.svc.cluster.local"
+localPort = 22000
+remotePort = 22000
+
+[[proxies]]
+name = "memo-relay"
+type = "tcp"
+localIP = "relay.memo.svc.cluster.local"
+localPort = 22067
+remotePort = 22067

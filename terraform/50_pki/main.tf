@@ -322,3 +322,44 @@ resource "vault_kubernetes_auth_backend_role" "home_assistant" {
   token_policies = [vault_policy.device_hosts_ca_read.name]
   token_ttl      = 3600
 }
+
+resource "vault_pki_secret_backend_role" "memo_server" {
+  backend    = vault_mount.pki_hosts.path
+  name       = "memo-server"
+  issuer_ref = vault_pki_secret_backend_intermediate_set_signed.hosts.imported_issuers[0]
+
+  allowed_domains    = ["memo-server.${local.device_domain}"]
+  allow_bare_domains = true
+  allow_subdomains   = false
+  client_flag        = true
+  server_flag        = false
+  no_store           = true
+
+  ttl     = "604800"
+  max_ttl = "604800"
+
+  key_type = "ec"
+  key_bits = 256
+}
+
+resource "vault_policy" "memo_server" {
+  name = "pki-memo-server"
+
+  policy = <<-EOT
+    path "${vault_mount.pki_hosts.path}/sign/${vault_pki_secret_backend_role.memo_server.name}" {
+      capabilities = ["update"]
+    }
+  EOT
+}
+
+resource "vault_kubernetes_auth_backend_role" "memo" {
+  backend   = "kubernetes"
+  role_name = "pki-memo"
+
+  bound_service_account_names      = ["cert-manager"]
+  bound_service_account_namespaces = ["memo"]
+  audience                         = "vault://memo/openbao"
+
+  token_policies = [vault_policy.memo_server.name]
+  token_ttl      = 3600
+}

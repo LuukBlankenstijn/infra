@@ -55,6 +55,13 @@ locals {
     "agents/home-assistant" = {
       token = local.app_secrets.agents.home_assistant_token
     }
+    "memo/relay" = {
+      "cert.pem" = local.app_secrets.memo.relay_cert
+      "key.pem"  = local.app_secrets.memo.relay_key
+    }
+    "memo/syncthing" = {
+      api_key = random_password.memo_syncthing_api_key.result
+    }
     "agents/gateway" = {
       session_key       = random_bytes.agents_gateway_session_key.hex
       grafana_mcp_token = random_password.agents_grafana_mcp_token.result
@@ -133,6 +140,11 @@ resource "random_password" "authentik_bootstrap_token" {
 }
 
 resource "random_password" "mqtt_home_assistant" {
+  length  = 32
+  special = false
+}
+
+resource "random_password" "memo_syncthing_api_key" {
   length  = 32
   special = false
 }

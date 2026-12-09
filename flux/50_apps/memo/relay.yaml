@@ -1,0 +1,72 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: relay
+  namespace: memo
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels: { app: relay }
+  template:
+    metadata:
+      labels: { app: relay }
+    spec:
+      securityContext:
+        runAsUser: 65534
+        runAsGroup: 65534
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: relay
+          image: syncthing/relaysrv:2.2.0
+          command:
+            - /bin/strelaysrv
+            - -keys=/keys
+            - -pools=
+            - -ext-address=:22067
+            - -status-srv=
+          ports:
+            - name: relay
+              containerPort: 22067
+          readinessProbe:
+            tcpSocket:
+              port: relay
+          livenessProbe:
+            tcpSocket:
+              port: relay
+            periodSeconds: 30
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              memory: 128Mi
+          volumeMounts:
+            - name: keys
+              mountPath: /keys
+              readOnly: true
+      volumes:
+        - name: keys
+          secret:
+            secretName: relay-keys
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: relay
+  namespace: memo
+spec:
+  selector: { app: relay }
+  ports:
+    - name: relay
+      port: 22067
+      targetPort: relay

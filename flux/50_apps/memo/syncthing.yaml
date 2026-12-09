@@ -1,0 +1,123 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: syncthing
+  namespace: memo
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels: { app: syncthing }
+  template:
+    metadata:
+      labels: { app: syncthing }
+    spec:
+      securityContext:
+        runAsUser: 65534
+        runAsGroup: 65534
+        fsGroup: 65534
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: syncthing
+          image: syncthing/syncthing:2.2.0
+          command:
+            - /bin/syncthing
+            - --home=/var/syncthing/config
+            - --no-browser
+          env:
+            - name: HOME
+              value: /var/syncthing
+            - name: STGUIADDRESS
+              value: 127.0.0.1:8384
+            - name: STNOUPGRADE
+              value: "1"
+            - name: STNODEFAULTFOLDER
+              value: "1"
+            - name: STGUIAPIKEY
+              valueFrom:
+                secretKeyRef:
+                  name: syncthing-apikey
+                  key: syncthing-apikey
+          ports:
+            - name: sync
+              containerPort: 22000
+          readinessProbe:
+            tcpSocket:
+              port: sync
+          livenessProbe:
+            tcpSocket:
+              port: sync
+            periodSeconds: 30
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+            limits:
+              memory: 512Mi
+          volumeMounts:
+            - name: data
+              mountPath: /var/syncthing
+        - name: agent
+          image: ghcr.io/luukblankenstijn/memo/agent:0.1.0
+          args: ["--config", "/config/agent.toml"]
+          env:
+            - name: XDG_STATE_HOME
+              value: /state/agent
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 5m
+              memory: 16Mi
+            limits:
+              memory: 64Mi
+          volumeMounts:
+            - name: data
+              mountPath: /state
+            - name: config
+              mountPath: /config
+              readOnly: true
+            - name: certs
+              mountPath: /certs
+              readOnly: true
+            - name: apikey
+              mountPath: /secrets
+              readOnly: true
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: syncthing
+        - name: config
+          configMap:
+            name: memo-agent
+        - name: certs
+          secret:
+            secretName: memo-server-cert
+        - name: apikey
+          secret:
+            secretName: syncthing-apikey
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: syncthing
+  namespace: memo
+spec:
+  selector: { app: syncthing }
+  ports:
+    - name: sync
+      port: 22000
+      targetPort: sync

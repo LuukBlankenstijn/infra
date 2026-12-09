@@ -226,6 +226,12 @@ Removing a host from `local.hosts` and applying deletes its AppRole, policy and
 PKI role. The host can no longer renew, and its last certificate expires within
 7 days.
 
+The memo server peer is not a host but gets a certificate from the same
+intermediate: PKI role `pki-hosts/roles/memo-server` (CN exactly
+`memo-server.devices.luukblankenstijn.nl`, 168 hours, `no_store`), signed through
+`pki-hosts/sign/memo-server` by the cert-manager Issuer `memo/openbao`. See
+[memo](../apps/memo.md#server-peer-certificate).
+
 ### Phones
 
 Each entry in `local.phones` (currently `phone`) gets its own intermediate on

@@ -1,0 +1,116 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: discovery
+  namespace: memo
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels: { app: discovery }
+  template:
+    metadata:
+      labels: { app: discovery }
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "19200"
+    spec:
+      securityContext:
+        runAsUser: 65534
+        runAsGroup: 65534
+        fsGroup: 65534
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: discovery
+          image: syncthing/discosrv:2.2.0
+          command:
+            - /bin/stdiscosrv
+            - --http
+            - --listen=:8080
+            - --metrics-listen=:19200
+            - --db-dir=/data
+          ports:
+            - name: http
+              containerPort: 8080
+            - name: metrics
+              containerPort: 19200
+          readinessProbe:
+            tcpSocket:
+              port: http
+          livenessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 30
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 256Mi
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: discovery
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: discovery
+  namespace: memo
+spec:
+  selector: { app: discovery }
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+---
+apiVersion: traefik.io/v1alpha1
+kind: TLSOption
+metadata:
+  name: syncthing-device
+  namespace: memo
+spec:
+  minVersion: VersionTLS12
+  clientAuth:
+    clientAuthType: RequestClientCert
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: client-cert
+  namespace: memo
+spec:
+  passTLSClientCert:
+    pem: true
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: discovery
+  namespace: memo
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: Host(`disco.luukblankenstijn.nl`)
+      kind: Rule
+      middlewares:
+        - name: client-cert
+      services:
+        - name: discovery
+          port: 80
+  tls:
+    options:
+      name: syncthing-device
