@@ -83,12 +83,14 @@ keypair changes the ID, so every client's relay URL and `agent.toml` change too.
 
 ## Rollout order
 
-1. Deploy the edge with `forwardedTcp` including 22000 and 22067 (comin rolls
-   it as soon as the change is on `main`) and `tofu apply` `10_edge` to open
-   both ports in the Hetzner firewall; frps refuses the frpc proxies before that.
-2. `tofu apply` `40_openbao-config` (secrets, role `secret-memo`) and
-   `50_pki` (role `memo-server`, auth role `pki-memo`).
-3. Flux applies `flux/50_apps/memo` and the new `frpc.toml`.
+1. `tofu apply` `40_openbao-config` (secrets, role `secret-memo`), `50_pki`
+   (role `memo-server`, auth role `pki-memo`) and `10_edge` (22000 and 22067 in
+   the Hetzner firewall) from the local checkout. Flux waits on the `apps`
+   layer, so the memo ExternalSecrets and Certificate must be satisfiable before
+   Flux sees them, or layers 60 to 80 stall behind it.
+2. Push. comin rolls the edge with `forwardedTcp` including 22000 and 22067,
+   and Flux applies `flux/50_apps/memo` and the new `frpc.toml`. Until the edge
+   has switched, frps refuses the two memo proxies; frpc keeps the others.
 
 ## Alerts
 
