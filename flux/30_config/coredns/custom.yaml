@@ -13,3 +13,12 @@ data:
       name exact mariadb.luukblankenstijn.nl mariadb.mariadb.svc.cluster.local
       answer auto
     }
+  cache.override: |
+    rewrite stop {
+      name exact s3.luukblankenstijn.nl traefik-traefik.traefik.svc.cluster.local
+      answer auto
+    }
+    rewrite stop {
+      name exact cache.luukblankenstijn.nl traefik-traefik.traefik.svc.cluster.local
+      answer auto
+    }

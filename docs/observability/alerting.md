@@ -233,3 +233,8 @@ Beyond the jobs in [In-cluster collection](index.md#in-cluster-collection):
 | comin, disk SMART, GPU on `home-server` | NixOS exporters on the node (`nix/hosts/home-server`), scraped by `alloy-metrics` on ports 4243, 9633 and 9835 |
 | The printer's access point | `node_network_up{host="home-gateway", device="uap0"}` from the Pi's Alloy; `PrinterAccessPointDown` |
 | comin and frps on `edge`, comin on `home-gateway`; `up{job="node-exporter"}` per host, which `EdgeNotReporting` and `HomeGatewayNotReporting` watch | the host's Alloy (`cfg.services.alloy.scrapeTargets`) |
+
+The probes of `s3.luukblankenstijn.nl` and `cache.luukblankenstijn.nl` run in
+the cluster, where CoreDNS answers both names with the Traefik service address,
+so for them `PublicEndpointDown` covers Garage, niks3, Traefik and the
+certificate, not the edge or the tunnel.

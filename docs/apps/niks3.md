@@ -27,8 +27,10 @@ flowchart LR
 
 niks3 talks to Garage inside the cluster over plain HTTP; `s3.publicURL` makes
 it sign the presigned URLs it hands out for `https://s3.luukblankenstijn.nl`.
-Both public names go through the edge like every other name, so all cache
-traffic crosses the frp tunnel.
+Inside the cluster, both public names resolve to the Traefik service
+(`cache.override` in `flux/30_config/coredns/custom.yaml`), so pods reach the
+cache and Garage without leaving for the edge; outside clients go through the
+edge like for every other name.
 
 ## Reading
 

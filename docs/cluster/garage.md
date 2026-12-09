@@ -23,6 +23,16 @@ NetworkPolicy `garage` admits port 3900 from `traefik` and `niks3` and port
 3903 from `observability`. The admin API has no route; OpenTofu reaches it
 through a port-forward, which NetworkPolicies do not filter.
 
+## Names inside the cluster
+
+CoreDNS rewrite `cache.override` (`flux/30_config/coredns/custom.yaml`) answers
+`s3.luukblankenstijn.nl` and `cache.luukblankenstijn.nl` with the Traefik
+service address inside the cluster. Pods using the public HTTPS URLs therefore
+skip the edge and the frp tunnel; TLS still ends at Traefik and presigned URLs
+stay valid. The in-cluster blackbox probes of both names take this path, so
+they no longer cover the edge and the tunnel; the probes of the other public
+names do.
+
 ## Buckets and keys
 
 `terraform/50_garage` owns the layout, the buckets, one key per bucket with read

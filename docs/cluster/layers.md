@@ -24,7 +24,7 @@ with `prune: true`, `wait: true` and ordering only through `dependsOn`:
 | --- | --- |
 | `10_sealed-secrets` | the sealed-secrets controller (`keyrenewperiod: 0`, see [Secrets](secrets.md#sealedsecrets)) |
 | `20_controllers` | cert-manager, CloudNativePG and the Barman Cloud plugin, external-secrets, Longhorn, mariadb-operator, the NVIDIA device plugin, the CSI snapshot controller, Traefik |
-| `30_config` | ClusterIssuer `letsencrypt-dns` and the wildcard certificate, the CoreDNS database-name rewrites, Longhorn backup target, recurring jobs and `longhorn-single`, the `infra-admin` ServiceAccount |
+| `30_config` | ClusterIssuer `letsencrypt-dns` and the wildcard certificate, the CoreDNS name rewrites for [the databases](../databases/postgres.md) and [S3](garage.md#names-inside-the-cluster), Longhorn backup target, recurring jobs and `longhorn-single`, the `infra-admin` ServiceAccount |
 | `30_openbao` | [OpenBao](openbao.md) |
 | `40_services` | [Postgres](../databases/postgres.md), [MariaDB](../databases/mariadb.md), [Garage](garage.md), the [frpc tunnel](edge.md#the-tunnel), the [Pi tunnel](../apps/home-assistant.md#the-pi-tunnel), [tunnelrs](../apps/tunnelrs.md), the [node exporter](../observability/index.md) |
 | `50_apps` | the applications listed on the [home page](../index.md#applications), the [observability stack](../observability/index.md) and its device ingest (TLSOption and CA Secret in namespace `traefik`) |
