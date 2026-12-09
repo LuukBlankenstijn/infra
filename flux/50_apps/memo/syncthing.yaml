@@ -67,7 +67,7 @@ spec:
             - name: data
               mountPath: /var/syncthing
         - name: agent
-          image: ghcr.io/luukblankenstijn/memo/agent:0.1.0
+          image: ghcr.io/luukblankenstijn/memo/agent:0.1.4
           args: ["--config", "/config/agent.toml"]
           env:
             - name: XDG_STATE_HOME
