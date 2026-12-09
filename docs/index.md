@@ -41,7 +41,7 @@ Everything in `flux/50_apps`. Hostnames are under `luukblankenstijn.nl`.
 | Home Assistant | `home-assistant`, mTLS only; zigbee2mqtt frontend on `zigbee2mqtt`, mTLS only; MQTT on `mqtt`, client certificate. See [Home Assistant](apps/home-assistant.md) | Longhorn volumes `config`, `mosquitto` |
 | Longhorn UI | `longhorn`, behind Authentik forward auth | - |
 | Matrix | `matrix`, `account` (login); `/.well-known/matrix` on the apex. See [Matrix](apps/matrix.md) | Postgres `synapse`, `mas`, `bridge_whatsapp`, `bridge_signal`, Longhorn volume `media` |
-| Minecraft | Traefik entrypoints `minecraft` (25565/tcp) and `voicechat-udp` (24454/udp) on the node | Longhorn volume |
+| Minecraft | Scaled to 0 replicas (`replicaCount` in the HelmRelease); Traefik entrypoints `minecraft` (25565/tcp) and `voicechat-udp` (24454/udp) stay on the node | Longhorn volume, kept |
 | memo | `memo` (mTLS only), `disco`; raw TCP `sync:22000`, `st-relay:22067`. See [memo](apps/memo.md) | Longhorn volumes `registry`, `discovery`, `syncthing` |
 | ntfy | `ntfy`, mTLS only | Longhorn volume `data` (SQLite) |
 | NetBird | `netbird` | Postgres `netbird`, `netbird_events`, `netbird_idp`, Longhorn volume `netbird-data` |

@@ -28,6 +28,7 @@ spec:
               - op: remove
                 path: /spec/volumeClaimTemplates/0/metadata/labels/app.kubernetes.io~1version
   values:
+    replicaCount: 0
     fullnameOverride: minecraft
     image:
       pullPolicy: IfNotPresent
