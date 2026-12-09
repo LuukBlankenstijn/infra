@@ -5,50 +5,7 @@ metadata:
   namespace: ci
 spec:
   inputs:
-    - repo: 2IMN10
-    - repo: 2INC0-assignment1
-    - repo: 2IRR50
-    - repo: 2IS70-AppDev
-    - repo: Counter-App
-    - repo: DBL-embedded-systems
-    - repo: LongJumpMadness
-    - repo: Pack-up
-    - repo: Scuttlecast
-    - repo: SlugShrink
-    - repo: SoftspecAssignment2
-    - repo: adventOfCode
-    - repo: agent-bridge
-    - repo: aoc26
-    - repo: aoc_2025
-    - repo: contest-greeter
-    - repo: deurmat
-    - repo: docker-pvc-migration
-    - repo: filescale-client
-    - repo: filescale-client-old
-    - repo: filescale-docs
-    - repo: filescale-gRPC
-    - repo: filescale-peer
-    - repo: filescale-server
-    - repo: filescale-server-old
-    - repo: flip-it
-    - repo: fogistration
-    - repo: hyprpop
-    - repo: imaged
-    - repo: infimum
-    - repo: infra
-    - repo: injectable
-    - repo: loocs
-    - repo: loom
     - repo: memo
-    - repo: nix-config
-    - repo: nixos-config
-    - repo: nvim-config
-    - repo: printer-mock
-    - repo: todo-backend
-    - repo: todo-frontend
-    - repo: toml-file-refs
-    - repo: tunnelrs
-    - repo: wifinetwork
   resources:
     - apiVersion: helm.toolkit.fluxcd.io/v2
       kind: HelmRelease

@@ -32,7 +32,7 @@ not add `cachix/install-nix-action` or another installer.
 
 The Actions Runner Controller (`gha-runner-scale-set-controller`) creates one
 runner pod per job and removes it after the job. GitHub only shares runners
-across repositories within an organization, so every repository has its own
+across repositories within an organization, so each repository has its own
 scale set: the ResourceSet `runners` (`flux/50_apps/ci/runners.yaml`) turns each
 entry of its `inputs` into a HelmRelease `runners-<repo>` of chart
 `gha-runner-scale-set`. All of them read the shared values in
@@ -49,9 +49,10 @@ entry of its `inputs` into a HelmRelease `runners-<repo>` of chart
 The quota caps all runners together; a runner pod that would exceed it is not
 created.
 
-A repository gets runners when it is an entry in `inputs`: currently every
-repository of the account that is neither a fork nor archived. The GitHub App
-is installed on all repositories, so a new one needs only that line.
+A repository gets runners when it is an entry in `inputs`; currently only
+`memo`. Each entry runs one idle listener pod in `arc-systems`, and the node
+allows 110 pods, so list only repositories that use `runs-on: home`. The
+GitHub App is installed on all repositories, so a new one needs only that line.
 
 ### GitHub App
 
