@@ -56,6 +56,10 @@ The KV v2 mounts are owned by one root each:
 | `mariadb` | `40_databases` | MariaDB user credentials | `<namespace>/<database>` |
 | `s3` | `40_s3-buckets` | Hetzner Object Storage credentials per bucket | `<namespace>/<consumer>` |
 | `authentik` | `50_authentik-config` | Authentik OIDC client credentials | `<namespace>/<client>` |
+| `garage` | `50_garage` | [Garage](garage.md) access keys per bucket | `<namespace>/<consumer>` |
+
+`40_openbao-config` also owns the `transit` mount, whose only key is the
+[niks3](../apps/niks3.md#signing) signing key from `50_niks3-signing`.
 
 `50_pki` writes one path into `secret` that it owns itself,
 `observability/device-ca`, and owns the PKI mounts and the AppRole auth mount

@@ -67,6 +67,7 @@ nav:
       - Edge and public ingress: cluster/edge.md
       - OpenBao: cluster/openbao.md
       - Secrets: cluster/secrets.md
+      - Garage (S3): cluster/garage.md
       - NetBird: cluster/netbird.md
       - NetBird reverse proxy: cluster/reverse-proxy.md
       - MCP gateway: cluster/agents.md
@@ -78,6 +79,7 @@ nav:
       - 3D printer: apps/printer.md
       - tunnelrs: apps/tunnelrs.md
       - memo: apps/memo.md
+      - niks3: apps/niks3.md
   - Databases:
       - Postgres: databases/postgres.md
       - MariaDB: databases/mariadb.md

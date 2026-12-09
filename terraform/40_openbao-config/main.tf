@@ -62,6 +62,10 @@ locals {
     "memo/syncthing" = {
       api_key = random_password.memo_syncthing_api_key.result
     }
+    "garage/garage" = {
+      rpc_secret  = random_bytes.garage_rpc_secret.hex
+      admin_token = random_password.garage_admin_token.result
+    }
     "agents/gateway" = {
       session_key       = random_bytes.agents_gateway_session_key.hex
       grafana_mcp_token = random_password.agents_grafana_mcp_token.result
@@ -98,6 +102,12 @@ resource "vault_mount" "secret" {
   path        = "secret"
   type        = "kv-v2"
   description = "Application secrets that are generated here or copied from sops, one path per consuming namespace."
+}
+
+resource "vault_mount" "transit" {
+  path        = "transit"
+  type        = "transit"
+  description = "Signing keys that never leave OpenBao, configured by 50_niks3-signing."
 }
 
 resource "random_bytes" "netbird_store_encryption_key" {
@@ -146,6 +156,15 @@ resource "random_password" "mqtt_home_assistant" {
 
 resource "random_password" "memo_syncthing_api_key" {
   length  = 32
+  special = false
+}
+
+resource "random_bytes" "garage_rpc_secret" {
+  length = 32
+}
+
+resource "random_password" "garage_admin_token" {
+  length  = 48
   special = false
 }
 

@@ -42,8 +42,10 @@ Everything in `flux/50_apps`. Hostnames are under `luukblankenstijn.nl`.
 | Longhorn UI | `longhorn`, behind Authentik forward auth | - |
 | Matrix | `matrix`, `account` (login); `/.well-known/matrix` on the apex. See [Matrix](apps/matrix.md) | Postgres `synapse`, `mas`, `bridge_whatsapp`, `bridge_signal`, Longhorn volume `media` |
 | Minecraft | Traefik entrypoints `minecraft` (25565/tcp) and `voicechat-udp` (24454/udp) on the node | Longhorn volume |
+| memo | `memo` (mTLS only), `disco`; raw TCP `sync:22000`, `st-relay:22067`. See [memo](apps/memo.md) | Longhorn volumes `registry`, `discovery`, `syncthing` |
 | ntfy | `ntfy`, mTLS only | Longhorn volume `data` (SQLite) |
 | NetBird | `netbird` | Postgres `netbird`, `netbird_events`, `netbird_idp`, Longhorn volume `netbird-data` |
+| niks3 (Nix binary cache) | `cache`, public read. See [niks3](apps/niks3.md) | Postgres `niks3`, Garage bucket `niks3` |
 | Ollama | no ingress; NetBird sidecar only | Longhorn volume for models |
 | Pingvin Share | `share`, Authentik OIDC. See [Pingvin Share](apps/pingvin-share.md) | Longhorn volume `data` (SQLite and files) |
 | Shelfmark | `shelfmark`, behind Authentik forward auth | Longhorn volumes `books`, `config`, `downloads` |

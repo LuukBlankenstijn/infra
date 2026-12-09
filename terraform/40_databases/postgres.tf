@@ -8,6 +8,7 @@ locals {
     netbird         = { namespace = "netbird" }
     netbird_events  = { namespace = "netbird" }
     netbird_idp     = { namespace = "netbird" }
+    niks3           = { namespace = "niks3" }
     synapse         = { namespace = "matrix" }
     vaultwarden     = { namespace = "vaultwarden" }
   }

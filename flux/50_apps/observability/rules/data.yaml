@@ -129,6 +129,26 @@ spec:
           annotations:
             summary: "Longhorn disk {{ $labels.disk }} on {{ $labels.node }} accepts no new replicas"
             description: "kubectl -n longhorn-system get nodes.longhorn.io -o yaml shows the reason in status.diskStatus; new volumes and rebuilds fail until it clears."
+    - name: garage
+      labels:
+        group: data
+      rules:
+        - alert: GarageDown
+          expr: max(kube_statefulset_status_replicas_ready{namespace="garage",statefulset="garage"}) < 1 or absent(kube_statefulset_status_replicas_ready{namespace="garage",statefulset="garage"})
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Garage has no ready replica"
+            description: "s3.luukblankenstijn.nl and the in-cluster S3 API are down; the niks3 cache serves no NARs and accepts no uploads."
+        - alert: GarageVolumeFilling
+          expr: max(1 - kubelet_volume_stats_available_bytes{namespace="garage",persistentvolumeclaim="data-garage-0"} / kubelet_volume_stats_capacity_bytes{namespace="garage",persistentvolumeclaim="data-garage-0"}) > 0.85
+          for: 30m
+          labels:
+            severity: warning
+          annotations:
+            summary: "The Garage volume is {{ $value | humanizePercentage }} full"
+            description: "Grow PVC data-garage-0 and the layout capacity in terraform/50_garage, or let niks3's garbage collection catch up."
     - name: restore-test
       labels:
         group: data
