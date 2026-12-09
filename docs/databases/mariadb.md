@@ -31,7 +31,9 @@ generated password in Secret `mariadb/mariadb-provisioner`, and the `Grant`
 `CREATE USER`, with grant option, which is what lets it grant `ALL PRIVILEGES`
 on one database. MariaDB stores a grant of every database-level privilege as
 `ALL PRIVILEGES`, so the application grant is written that way to keep plans
-empty.
+empty. A MariaDB upgrade that adds a database-level privilege needs it added to
+the `provisioner` `Grant` too, or `40_databases` can no longer grant
+`ALL PRIVILEGES`.
 
 ## TLS
 
