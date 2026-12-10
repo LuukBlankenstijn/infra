@@ -42,7 +42,7 @@ Loki's ruler sends to the same Alertmanager.
 | public endpoints probed from inside the cluster; Home Assistant, mosquitto, Ollama, tunnelrs, memo, niks3, the CI runners and their Nix daemon, Synapse and Matrix bridge workloads | `rules/apps.yaml` |
 | bridges losing their chat-network login, Synapse failing to reach a bridge, from logs | `rules/apps-logs.yaml` (Loki) |
 | Alertmanager, rulers, ingestion, ntfy, the Matrix alert receiver, Alloy | `rules/meta.yaml` |
-| login failures and SSH logins, from logs | `rules/security.yaml` (Loki) |
+| login failures and SSH logins, from logs; `SshLogin` skips logins between `zenbook` (`10.16.240.1`) and `thinkpad` (`10.16.240.92`) over NetBird | `rules/security.yaml` (Loki) |
 
 The kube-prometheus-stack release disables everything but `defaultRules`, drops
 the groups for components k3s does not expose separately (etcd, scheduler,
@@ -91,7 +91,8 @@ Resolved notifications are sent at priority 2. Alerts are grouped by
 Inhibitions: a `critical` alert silences `warning` and `info` alerts with the same
 `alertname`, `namespace` and `instance`; a `warning` silences `info` the same way;
 kube-prometheus-stack's `InfoInhibitor` silences `info` alerts in its namespace.
-`InfoInhibitor` and Flux `info` events go to a receiver without integrations.
+`InfoInhibitor`, Flux `info` events and `NodeMemoryMajorPagesFaults` from the
+laptops (`host` `zenbook` or `thinkpad`) go to a receiver without integrations.
 `Watchdog` goes to the heartbeat (below).
 
 Grafana has the Alertmanager as data source `Alertmanager` (implementation
