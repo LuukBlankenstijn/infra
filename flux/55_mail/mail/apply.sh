@@ -11,7 +11,7 @@ cli=$(find /tmp -name stalwart-cli -type f | head -n1)
 sed "s|\${SMTP2GO_USERNAME}|${SMTP2GO_USERNAME}|g" /plan/plan.ndjson > /tmp/plan.ndjson
 
 wait_ready() {
-  until curl -fs -o /dev/null "$STALWART_URL/healthz/ready"; do sleep 5; done
+  until curl -fs -m 5 -o /dev/null "$STALWART_URL/healthz/ready"; do sleep 5; done
 }
 
 restart_stalwart() {

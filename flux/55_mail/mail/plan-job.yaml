@@ -68,6 +68,8 @@ spec:
           image: alpine/k8s:1.37.2
           command: ["bash", "/plan/apply.sh"]
           env:
+            - name: HOME
+              value: /tmp
             - name: CLI_VERSION
               value: v2.0.1
             - name: CLI_SHA256
