@@ -84,7 +84,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: alertmanager-receiver
-          image: docker.io/metio/matrix-alertmanager-receiver:2026.12.3
+          image: docker.io/metio/matrix-alertmanager-receiver:2026.12.9
           args: ["--config-path=/etc/receiver/config.yaml"]
           ports:
             - name: http
