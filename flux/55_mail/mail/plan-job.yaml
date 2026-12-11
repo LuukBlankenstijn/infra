@@ -65,7 +65,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: apply
-          image: alpine/k8s:1.37.2
+          image: alpine/k8s:1.37.3
           command: ["bash", "/plan/apply.sh"]
           env:
             - name: CLI_VERSION
