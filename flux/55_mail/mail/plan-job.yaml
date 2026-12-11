@@ -22,7 +22,7 @@ rules:
     resourceNames: [stalwart]
     verbs: [get, patch]
   - apiGroups: [apps]
-    resources: [replicasets]
+    resources: [deployments, replicasets]
     verbs: [list, watch]
   - apiGroups: [""]
     resources: [pods]
