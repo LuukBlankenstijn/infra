@@ -50,17 +50,19 @@ holds the `lubla.nl` records (zone id `lubla_zone_id` in
 
 | Record | Value |
 | --- | --- |
+| apex MX | `10 mail.luukblankenstijn.nl` (imported; replaced the null MX `0 .`) |
 | `em1336153` CNAME | `return.smtp2go.net` (SMTP2GO return path; SPF passes here) |
 | `s1336153._domainkey` CNAME | `dkim.smtp2go.net` (SMTP2GO's DKIM, aligned with `lubla.nl`) |
 | `link` CNAME | `track.smtp2go.net` (SMTP2GO tracking domain) |
+| `v1-ed25519-20261211._domainkey`, `v1-rsa-20261211._domainkey` TXT | Stalwart's own DKIM keys |
 | apex TXT | `v=spf1 include:spf.smtp2go.com -all` |
 | `_dmarc` TXT | `p=none`, reports to `dmarc@lubla.nl` |
 
-The MX record and Stalwart's own DKIM keys are not in tofu yet: the MX replaces
-the null MX (`0 .`) created outside tofu once Stalwart runs, and Stalwart
-generates its DKIM keys at first start (`dkimManagement: Automatic`, shown with
-`stalwart-cli get domain <id> --fields dnsZoneFile`). Without a DNS provider
-configured in Stalwart the keys are never rotated.
+Stalwart generated its DKIM keys at first start (`dkimManagement: Automatic`)
+and keeps them in Postgres. The TXT values were copied from the domain's zone
+file (`stalwart-cli get domain <id> --fields dnsZoneFile`). Without a DNS
+provider configured in Stalwart the keys are never rotated; a new data store
+means new keys and new TXT records.
 
 ## Configuration
 
@@ -98,10 +100,13 @@ On a fresh data store no administrator exists. The first run of the Job:
 4. deletes `stalwart-recovery` and restarts Stalwart, so the recovery
    administrator is gone.
 
-Every later run authenticates with the API key. The provisioner has no
-password: with the OIDC directory as the server default, Stalwart refuses
-password credentials on any account. To bootstrap again, delete Secret
-`stalwart-api-key` and rerun the Job.
+Every later run authenticates with the API key, which works for the management
+API only, not for SMTP or IMAP. The provisioner has no password: with the OIDC
+directory as the server default, Stalwart refuses password credentials on any
+account. If bootstrap fails halfway, the Job deletes `stalwart-recovery` and
+restarts Stalwart before it exits. To bootstrap again, delete Secret
+`stalwart-api-key` and rerun the Job (`kubectl -n mail delete job
+stalwart-plan`, then reconcile Kustomization `mail`).
 
 ## Logins
 
