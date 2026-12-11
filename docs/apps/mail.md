@@ -36,8 +36,11 @@ flowchart LR
   `secret/mail/stalwart`. TLS strategy `relay` requires STARTTLS and turns MTA-STS
   and DANE off; certificates are verified. Mail to a domain Stalwart hosts is
   delivered locally and never reaches the relay.
-- `lubla.nl` has catch-all `luuk@lubla.nl`: every address of the domain lands in
-  that mailbox.
+- The catch-all of `lubla.nl` is off (`catchAllAddress: null`) until
+  `luuk@lubla.nl` exists: with a catch-all to a missing account, Stalwart accepts
+  every message and bounces it afterwards through SMTP2GO. Unknown recipients are
+  now refused at `RCPT TO`. After the first sign-in, set
+  `"catchAllAddress":"luuk@lubla.nl"` in the plan so every address lands there.
 - SMTP2GO is on the free plan: 1,000 messages a month, 200 a day. Bounces from
   remote servers go to SMTP2GO's return domain `em1336153.lubla.nl` and show up in
   its dashboard, not in Stalwart.
