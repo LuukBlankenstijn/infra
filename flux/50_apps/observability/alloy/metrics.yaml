@@ -341,7 +341,7 @@ spec:
           }
 
           prometheus.exporter.blackbox "public" {
-            config = "{ modules: { https: { prober: http, timeout: 10s, http: { preferred_ip_protocol: ip4, follow_redirects: false, fail_if_not_ssl: true, valid_status_codes: [200, 301, 302, 303, 307, 308, 401, 403] } }, mqtts: { prober: tcp, timeout: 10s, tcp: { preferred_ip_protocol: ip4, tls: true, tls_config: { min_version: TLS13 } } }, syncthing_tls: { prober: tcp, timeout: 10s, tcp: { preferred_ip_protocol: ip4, tls: true, tls_config: { insecure_skip_verify: true, min_version: TLS13 } } } } }"
+            config = "{ modules: { https: { prober: http, timeout: 10s, http: { preferred_ip_protocol: ip4, follow_redirects: false, fail_if_not_ssl: true, valid_status_codes: [200, 301, 302, 303, 307, 308, 401, 403] } }, mqtts: { prober: tcp, timeout: 10s, tcp: { preferred_ip_protocol: ip4, tls: true, tls_config: { min_version: TLS13 } } }, syncthing_tls: { prober: tcp, timeout: 10s, tcp: { preferred_ip_protocol: ip4, tls: true, tls_config: { insecure_skip_verify: true, min_version: TLS13 } } }, smtp_starttls: { prober: tcp, timeout: 15s, tcp: { preferred_ip_protocol: ip4, query_response: [ { expect: \"^220 \" }, { send: \"EHLO blackbox.luukblankenstijn.nl\\r\" }, { expect: \"^250[ -]STARTTLS\" }, { send: \"STARTTLS\\r\" }, { expect: \"^220 \" }, { starttls: true }, { send: \"QUIT\\r\" } ] } }, imaps: { prober: tcp, timeout: 10s, tcp: { preferred_ip_protocol: ip4, tls: true, query_response: [ { expect: \"^\\\\* OK\" } ] } } } }"
 
             target {
               name    = "authentik"
@@ -422,6 +422,30 @@ spec:
             }
 
             target {
+              name    = "mail-smtp"
+              address = "mail.luukblankenstijn.nl:25"
+              module  = "smtp_starttls"
+            }
+
+            target {
+              name    = "mail-imaps"
+              address = "mail.luukblankenstijn.nl:993"
+              module  = "imaps"
+            }
+
+            target {
+              name    = "mail-webmail"
+              address = "https://mail.luukblankenstijn.nl/api/health"
+              module  = "https"
+            }
+
+            target {
+              name    = "mail-jmap"
+              address = "https://jmap.luukblankenstijn.nl/healthz/live"
+              module  = "https"
+            }
+
+            target {
               name    = "niks3"
               address = "https://cache.luukblankenstijn.nl/nix-cache-info"
               module  = "https"
@@ -469,6 +493,12 @@ spec:
             rule {
               source_labels = ["__param_target"]
               regex         = "(?:https://)?([^/:]+).*"
+              target_label  = "instance"
+            }
+
+            rule {
+              source_labels = ["__param_target"]
+              regex         = "(mail\\.luukblankenstijn\\.nl:[0-9]+)"
               target_label  = "instance"
             }
           }

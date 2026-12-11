@@ -1,0 +1,17 @@
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: mail
+  namespace: flux-system
+spec:
+  dependsOn:
+    - name: services
+  interval: 1h
+  retryInterval: 1m
+  timeout: 15m
+  path: ./flux/55_mail
+  prune: true
+  wait: true
+  sourceRef:
+    kind: GitRepository
+    name: flux-system

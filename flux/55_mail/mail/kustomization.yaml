@@ -1,0 +1,24 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: mail
+resources:
+  - namespace.yaml
+  - secret-stores.yaml
+  - external-secrets.yaml
+  - certificate.yaml
+  - stalwart.yaml
+  - plan-job.yaml
+  - bulwark.yaml
+  - ingressroute.yaml
+  - network-policy.yaml
+configMapGenerator:
+  - name: stalwart-config
+    files:
+      - config.json
+  - name: stalwart-plan
+    files:
+      - plan.ndjson
+      - apply.sh
+  - name: bulwark-admin-config
+    files:
+      - config.json=bulwark-config.json

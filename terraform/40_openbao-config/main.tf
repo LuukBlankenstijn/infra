@@ -94,6 +94,14 @@ locals {
       github_app_installation_id = local.app_secrets.github_runners.installation_id
       github_app_private_key     = local.app_secrets.github_runners.private_key
     }
+    "mail/stalwart" = {
+      metrics_password = random_password.stalwart_metrics.result
+      smtp2go_username = local.app_secrets.smtp2go.username
+      smtp2go_password = local.app_secrets.smtp2go.password
+    }
+    "mail/bulwark" = {
+      session_secret = random_password.bulwark_session_secret.result
+    }
   }
 
   namespace_policies = {
@@ -203,6 +211,16 @@ resource "random_bytes" "mas_encryption" {
 }
 
 resource "random_password" "mas_matrix_secret" {
+  length  = 64
+  special = false
+}
+
+resource "random_password" "stalwart_metrics" {
+  length  = 48
+  special = false
+}
+
+resource "random_password" "bulwark_session_secret" {
   length  = 64
   special = false
 }

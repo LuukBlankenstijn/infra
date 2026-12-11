@@ -15,6 +15,9 @@ spec:
         - namespaceSelector:
             matchLabels:
               kubernetes.io/metadata.name: niks3
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: mail
       ports:
         - port: 3900
     - from:

@@ -3,7 +3,7 @@
 [Garage](https://garagehq.deuxfleurs.fr/) is the S3 store for data that should
 not sit in the Hetzner project, whose access key reaches every bucket including
 the database backups. It runs in namespace `garage` (`flux/40_services/garage`)
-and today holds only the [niks3](../apps/niks3.md) cache.
+and holds the [niks3](../apps/niks3.md) cache and the [mail](../apps/mail.md) blobs.
 
 | Piece | Value |
 | --- | --- |
@@ -19,7 +19,7 @@ volume has no backup.
 
 ## Access
 
-NetworkPolicy `garage` admits port 3900 from `traefik` and `niks3` and port
+NetworkPolicy `garage` admits port 3900 from `traefik`, `niks3` and `mail` and port
 3903 from `observability`. The admin API has no route; OpenTofu reaches it
 through a port-forward, which NetworkPolicies do not filter.
 

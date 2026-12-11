@@ -11,12 +11,17 @@ variable "hcloud_token" {
 }
 
 variable "cloudflare_api_token" {
-  description = "Cloudflare API token with Zone:DNS:Edit on luukblankenstijn.nl. Exported from secrets/cloudflare.yaml by .envrc; never set it by hand."
+  description = "Cloudflare API token with Zone:DNS:Edit on luukblankenstijn.nl and lubla.nl. Exported from secrets/cloudflare.yaml by .envrc; never set it by hand."
   type        = string
   sensitive   = true
 }
 
 variable "cloudflare_zone_id" {
   description = "Cloudflare zone id of luukblankenstijn.nl. Exported from secrets/cloudflare.yaml by .envrc; never set it by hand."
+  type        = string
+}
+
+variable "lubla_zone_id" {
+  description = "Cloudflare zone id of lubla.nl. Exported from secrets/cloudflare.yaml by .envrc; never set it by hand."
   type        = string
 }

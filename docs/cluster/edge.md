@@ -37,7 +37,7 @@ configuration.
 | --- | --- | --- |
 | `ssh` | 22/tcp | sshd |
 | `frpControl` | 7000/tcp | frps control connection |
-| `forwardedTcp` | 80/tcp, 443/tcp, 22000/tcp, 22067/tcp | frps public TCP listeners; 22000 and 22067 are [memo](../apps/memo.md)'s Syncthing peer and relay |
+| `forwardedTcp` | 25/tcp, 80/tcp, 443/tcp, 465/tcp, 587/tcp, 993/tcp, 22000/tcp, 22067/tcp | frps public TCP listeners; 25, 465, 587 and 993 are [mail](../apps/mail.md), 22000 and 22067 are [memo](../apps/memo.md)'s Syncthing peer and relay |
 | `stun` | 3478/udp | coturn |
 | `irohRelayHttps` | 8443/tcp | iroh-relay HTTPS relay |
 | `irohRelayQad` | 7842/udp | iroh-relay QUIC address discovery |

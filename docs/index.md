@@ -41,6 +41,7 @@ Everything in `flux/50_apps`. Hostnames are under `luukblankenstijn.nl`.
 | Grimmory | `grimmory` | MariaDB `grimmory`, Longhorn volumes `data`, `books` |
 | Home Assistant | `home-assistant`, mTLS only; zigbee2mqtt frontend on `zigbee2mqtt`, mTLS only; MQTT on `mqtt`, client certificate. See [Home Assistant](apps/home-assistant.md) | Longhorn volumes `config`, `mosquitto` |
 | Longhorn UI | `longhorn`, behind Authentik forward auth | - |
+| Mail (Stalwart, Bulwark) | `mail` (webmail), `jmap`; SMTP/IMAP on `mail` through the edge; layer `flux/55_mail`. See [Mail](apps/mail.md) | Postgres `stalwart`, Garage bucket `stalwart`, Longhorn volume `bulwark` |
 | Matrix | `matrix`, `account` (login); `/.well-known/matrix` on the apex. See [Matrix](apps/matrix.md) | Postgres `synapse`, `mas`, `bridge_whatsapp`, `bridge_signal`, Longhorn volume `media` |
 | Minecraft | Scaled to 0 replicas (`replicaCount` in the HelmRelease); Traefik entrypoints `minecraft` (25565/tcp) and `voicechat-udp` (24454/udp) stay on the node | Longhorn volume, kept |
 | memo | `memo` (mTLS only), `disco`; raw TCP `sync:22000`, `st-relay:22067`. See [memo](apps/memo.md) | Longhorn volumes `registry`, `discovery`, `syncthing` |

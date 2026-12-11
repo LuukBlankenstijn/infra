@@ -22,6 +22,7 @@ postgres_databases = {
   netbird_events  = { namespace = "netbird" }
   netbird_idp     = { namespace = "netbird" }
   niks3           = { namespace = "niks3" }
+  stalwart        = { namespace = "mail" }
   synapse         = { namespace = "matrix" }
   vaultwarden     = { namespace = "vaultwarden" }
 }

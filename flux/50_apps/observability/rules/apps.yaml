@@ -164,3 +164,51 @@ spec:
           annotations:
             summary: "matrix/{{ $labels.deployment }} has no available replica"
             description: "Messages on that chat network do not reach Matrix and cannot be sent from it until the bridge runs again."
+    - name: mail
+      labels:
+        group: apps
+      rules:
+        - alert: MailWorkloadDown
+          expr: max by (deployment) (kube_deployment_status_replicas_available{namespace="mail"}) < 1 or absent(kube_deployment_status_replicas_available{namespace="mail",deployment="stalwart"}) or absent(kube_deployment_status_replicas_available{namespace="mail",deployment="bulwark"})
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "mail/{{ $labels.deployment }} has no available replica"
+            description: "Without Stalwart no mail is received or sent; senders retry for a few days. Without Bulwark only the webmail is down."
+        - alert: StalwartMetricsMissing
+          expr: up{namespace="mail",job="stalwart"} == 0 or absent(up{namespace="mail",job="stalwart"})
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Stalwart metrics are not being scraped"
+            description: "The queue and relay alerts below cannot fire while this lasts."
+        - alert: MailRelayAuthFailed
+          expr: increase(stalwart_delivery_auth_failed_total[15m]) > 0
+          labels:
+            severity: critical
+          annotations:
+            summary: "SMTP2GO rejected Stalwart's SMTP credentials"
+            description: "Outgoing mail stays queued. Check the SMTP user in SMTP2GO and secret/mail/stalwart in OpenBao."
+        - alert: MailRelayDeferring
+          expr: increase(stalwart_queue_rescheduled_total[1h]) > 5
+          labels:
+            severity: warning
+          annotations:
+            summary: "Stalwart rescheduled {{ $value | humanize }} deliveries in the last hour"
+            description: "Messages are piling up in the queue: the relay or a recipient returns temporary (4xx) errors, for example when the SMTP2GO hourly or daily limit is reached. `kubectl -n mail logs deploy/stalwart | grep delivery`."
+        - alert: MailSendingNearRelayLimit
+          expr: increase(stalwart_queue_authenticated_message_queued_total[24h]) > 150
+          labels:
+            severity: warning
+          annotations:
+            summary: "{{ $value | humanize }} messages submitted in 24 hours"
+            description: "The SMTP2GO free plan allows 200 messages a day and 1,000 a month."
+        - alert: MailPlanJobFailed
+          expr: kube_job_status_failed{namespace="mail",job_name="stalwart-plan"} > 0
+          labels:
+            severity: warning
+          annotations:
+            summary: "The Stalwart configuration job failed"
+            description: "The plan in flux/55_mail/mail/plan.ndjson was not applied. `kubectl -n mail logs job/stalwart-plan`."

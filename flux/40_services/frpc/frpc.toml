@@ -36,3 +36,35 @@ type = "tcp"
 localIP = "relay.memo.svc.cluster.local"
 localPort = 22067
 remotePort = 22067
+
+[[proxies]]
+name = "mail-smtp"
+type = "tcp"
+localIP = "stalwart.mail.svc.cluster.local"
+localPort = 25
+remotePort = 25
+transport.proxyProtocolVersion = "v2"
+
+[[proxies]]
+name = "mail-submissions"
+type = "tcp"
+localIP = "stalwart.mail.svc.cluster.local"
+localPort = 465
+remotePort = 465
+transport.proxyProtocolVersion = "v2"
+
+[[proxies]]
+name = "mail-submission"
+type = "tcp"
+localIP = "stalwart.mail.svc.cluster.local"
+localPort = 587
+remotePort = 587
+transport.proxyProtocolVersion = "v2"
+
+[[proxies]]
+name = "mail-imaps"
+type = "tcp"
+localIP = "stalwart.mail.svc.cluster.local"
+localPort = 993
+remotePort = 993
+transport.proxyProtocolVersion = "v2"

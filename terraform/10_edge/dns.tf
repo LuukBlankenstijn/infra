@@ -40,3 +40,12 @@ import {
   to = cloudflare_dns_record.apex
   id = "${var.cloudflare_zone_id}/654c1879dcbbae8a88fd4ad917d517f9"
 }
+
+resource "cloudflare_dns_record" "mail" {
+  zone_id = var.cloudflare_zone_id
+  name    = "mail.luukblankenstijn.nl"
+  type    = "A"
+  content = hcloud_server.edge.ipv4_address
+  ttl     = 1
+  proxied = false
+}

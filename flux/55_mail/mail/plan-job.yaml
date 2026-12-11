@@ -1,0 +1,97 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: stalwart-plan
+  namespace: mail
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: stalwart-plan
+  namespace: mail
+rules:
+  - apiGroups: [""]
+    resources: [secrets]
+    verbs: [create]
+  - apiGroups: [""]
+    resources: [secrets]
+    resourceNames: [stalwart-api-key, stalwart-recovery]
+    verbs: [get, delete]
+  - apiGroups: [apps]
+    resources: [deployments]
+    resourceNames: [stalwart]
+    verbs: [get, patch]
+  - apiGroups: [apps]
+    resources: [replicasets]
+    verbs: [list, watch]
+  - apiGroups: [""]
+    resources: [pods]
+    verbs: [list, watch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: stalwart-plan
+  namespace: mail
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: stalwart-plan
+subjects:
+  - kind: ServiceAccount
+    name: stalwart-plan
+    namespace: mail
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: stalwart-plan
+  namespace: mail
+  annotations:
+    kustomize.toolkit.fluxcd.io/force: enabled
+spec:
+  backoffLimit: 3
+  activeDeadlineSeconds: 1800
+  template:
+    metadata:
+      labels: { app: stalwart-plan }
+    spec:
+      serviceAccountName: stalwart-plan
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: apply
+          image: alpine/k8s:1.37.2
+          command: ["bash", "/plan/apply.sh"]
+          env:
+            - name: CLI_VERSION
+              value: v2.0.1
+            - name: CLI_SHA256
+              value: c8d7a0525b1e4ecb15554e4abaac9cd4c675cb71e046f2b8884091ea958e3827
+          envFrom:
+            - secretRef:
+                name: stalwart-plan
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+            limits:
+              memory: 256Mi
+          volumeMounts:
+            - { name: plan, mountPath: /plan, readOnly: true }
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - name: plan
+          configMap:
+            name: stalwart-plan
+        - name: tmp
+          emptyDir: {}

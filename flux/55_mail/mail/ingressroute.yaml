@@ -1,0 +1,37 @@
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: deny
+  namespace: mail
+spec:
+  ipAllowList:
+    sourceRange:
+      - 127.0.0.1/32
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: mail
+  namespace: mail
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: Host(`mail.luukblankenstijn.nl`)
+      kind: Rule
+      services:
+        - name: bulwark
+          port: 3000
+    - match: Host(`jmap.luukblankenstijn.nl`) && (PathPrefix(`/admin`) || PathPrefix(`/metrics`))
+      kind: Rule
+      priority: 1000
+      middlewares:
+        - name: deny
+      services:
+        - name: stalwart
+          port: 8080
+    - match: Host(`jmap.luukblankenstijn.nl`)
+      kind: Rule
+      services:
+        - name: stalwart
+          port: 8080

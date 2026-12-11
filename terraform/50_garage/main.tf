@@ -3,7 +3,8 @@ locals {
   s3_region   = "garage"
 
   buckets = {
-    niks3 = { namespace = "niks3", consumer = "niks3" }
+    niks3    = { namespace = "niks3", consumer = "niks3" }
+    stalwart = { namespace = "mail", consumer = "stalwart" }
   }
 
   namespace_policies = {

@@ -14,6 +14,7 @@ with `prune: true`, `wait: true` and ordering only through `dependsOn`:
 | `openbao` | `flux/30_openbao` | `controllers` |
 | `services` | `flux/40_services` | `config`, `openbao` |
 | `apps` | `flux/50_apps` | `services` |
+| `mail` | `flux/55_mail` | `services` |
 | `netbird-operator` | `flux/60_netbird-operator` | `apps` |
 | `access` | `flux/70_access` | `netbird-operator` |
 | `agents` | `flux/80_agents` | `access` |
@@ -28,6 +29,7 @@ with `prune: true`, `wait: true` and ordering only through `dependsOn`:
 | `30_openbao` | [OpenBao](openbao.md) |
 | `40_services` | [Postgres](../databases/postgres.md), [MariaDB](../databases/mariadb.md), [Garage](garage.md), the [frpc tunnel](edge.md#the-tunnel), the [Pi tunnel](../apps/home-assistant.md#the-pi-tunnel), [tunnelrs](../apps/tunnelrs.md), the [node exporter](../observability/index.md) |
 | `50_apps` | the applications listed on the [home page](../index.md#applications), the [observability stack](../observability/index.md) and its device ingest (TLSOption and CA Secret in namespace `traefik`) |
+| `55_mail` | [Stalwart and Bulwark](../apps/mail.md); its own layer so the configuration Job cannot hold up `apps` |
 | `60_netbird-operator` | netbird-operator and its API key |
 | `70_access` | ClusterProxy `home`, the `admins` ClusterRoleBinding, the Ollama SetupKey and SidecarProfile |
 | `80_agents` | the [MCP gateway](agents.md) for AI agents, its MCP servers and admission policies |
