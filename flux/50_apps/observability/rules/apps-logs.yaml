@@ -25,3 +25,13 @@ spec:
           annotations:
             summary: "Synapse failed to deliver events to a bridge {{ $value }} times in 15 minutes"
             description: "Messages sent from Matrix do not reach the chat network until the bridge answers again; Synapse retries by itself."
+    - name: memo
+      rules:
+        - alert: MemoCalendarExportFailing
+          expr: 'sum(count_over_time({namespace="memo", container="agent"} |~ "error: calendar|warning: calendar export stopped" [1h])) > 0'
+          labels:
+            group: apps
+            severity: warning
+          annotations:
+            summary: "memo's calendar export to Stalwart failed or stopped in the last hour"
+            description: "Todos with a due date stop updating in the memo calendars. \"refused access\" means the app password in secret/memo/calendar is wrong or revoked. `kubectl -n memo logs deploy/syncthing -c agent | grep calendar`."

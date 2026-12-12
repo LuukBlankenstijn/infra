@@ -16,3 +16,8 @@ path = "/var/syncthing/memo"
 [syncthing_options]
 discovery = "https://disco.luukblankenstijn.nl/"
 relay = "relay://st-relay.luukblankenstijn.nl:22067/?id=ILX4JIL-QCQERZK-PC4EOTQ-KIL4I2M-NLYLAND-S7TWCIF-OWPT44V-IIEIYQ4"
+
+[calendar]
+url = "https://jmap.luukblankenstijn.nl"
+username = "me@lubla.nl"
+password_file = "/caldav/password"

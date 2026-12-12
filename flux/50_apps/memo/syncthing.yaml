@@ -67,7 +67,7 @@ spec:
             - name: data
               mountPath: /var/syncthing
         - name: agent
-          image: ghcr.io/luukblankenstijn/memo/agent:0.1.7
+          image: ghcr.io/luukblankenstijn/memo/agent:0.1.19
           args: ["--config", "/config/agent.toml"]
           env:
             - name: XDG_STATE_HOME
@@ -96,6 +96,9 @@ spec:
             - name: apikey
               mountPath: /secrets
               readOnly: true
+            - name: caldav
+              mountPath: /caldav
+              readOnly: true
       volumes:
         - name: data
           persistentVolumeClaim:
@@ -109,6 +112,10 @@ spec:
         - name: apikey
           secret:
             secretName: syncthing-apikey
+        - name: caldav
+          secret:
+            secretName: caldav
+            defaultMode: 0440
 ---
 apiVersion: v1
 kind: Service

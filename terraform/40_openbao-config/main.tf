@@ -62,6 +62,9 @@ locals {
     "memo/syncthing" = {
       api_key = random_password.memo_syncthing_api_key.result
     }
+    "memo/calendar" = {
+      caldav_password = local.app_secrets.memo.caldav_password
+    }
     "garage/garage" = {
       rpc_secret  = random_bytes.garage_rpc_secret.hex
       admin_token = random_password.garage_admin_token.result

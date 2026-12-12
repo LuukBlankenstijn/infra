@@ -60,6 +60,22 @@ they are also in the Longhorn backups of PVC `syncthing`. Its device ID comes
 from `config/cert.pem` and `config/key.pem` on that PVC; keep both when
 resetting the peer, and the agent re-registers the same device.
 
+### Calendar export
+
+The agent exports every open todo with a due date to Stalwart over CalDAV
+(`[calendar]` in `agent.toml`): one calendar per workspace, named
+"memo · <workspace>", in the account `me@lubla.nl` on
+`https://jmap.luukblankenstijn.nl` (see [Mail](mail.md#logins)). It changes and
+deletes only the calendars it created, which it records in its state file under
+`/state`. The password is a Stalwart app password made in Bulwark, kept in sops
+`secrets/apps.yaml` key `memo.caldav_password`, copied by `40_openbao-config` to
+`secret/memo/calendar` and mounted from Secret `caldav` (ExternalSecret) at
+`/caldav/password`; the agent rereads it every cycle. Write the sops value and
+apply `40_openbao-config` before Flux applies the ExternalSecret, or the pod waits
+for the Secret. Export failures are logged as `error: calendar`, which
+`MemoCalendarExportFailing` alerts on, and never affect the Syncthing reconcile.
+Phones see the calendars through DAVx⁵ on the same Stalwart account.
+
 ### Server peer certificate
 
 The agent authenticates to the registry with
