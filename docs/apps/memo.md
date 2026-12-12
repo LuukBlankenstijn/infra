@@ -65,7 +65,9 @@ resetting the peer, and the agent re-registers the same device.
 The agent exports every open todo with a due date to Stalwart over CalDAV
 (`[calendar]` in `agent.toml`): one calendar per workspace, named
 "memo · <workspace>", in the account `me@lubla.nl` on
-`https://jmap.luukblankenstijn.nl` (see [Mail](mail.md#logins)). It changes and
+`https://jmap.luukblankenstijn.nl` (see [Mail](mail.md#logins)). It reads the
+todos from the synced folder, which the agent container mounts read-only at the
+same path as Syncthing, `/var/syncthing`. It changes and
 deletes only the calendars it created, which it records in its state file under
 `/state`. The password is a Stalwart app password made in Bulwark, kept in sops
 `secrets/apps.yaml` key `memo.caldav_password`, copied by `40_openbao-config` to

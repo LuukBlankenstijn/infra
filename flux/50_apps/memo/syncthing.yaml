@@ -87,6 +87,9 @@ spec:
           volumeMounts:
             - name: data
               mountPath: /state
+            - name: data
+              mountPath: /var/syncthing
+              readOnly: true
             - name: config
               mountPath: /config
               readOnly: true
