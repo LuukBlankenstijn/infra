@@ -37,7 +37,9 @@ State is the Postgres database `synapse` (see
 [Postgres](../databases/postgres.md)) and the Longhorn volume `media` (50 Gi) on
 `/data`, which holds uploaded and bridged media and the cache of remote media;
 remote media is dropped after 30 days. The volume is in the daily Longhorn
-backup.
+backup. The original content of a deleted message stays in `event_json` for 30
+days after the deletion (`redaction_retention_period`), as long as the Postgres
+backups.
 
 ### Names and routes
 

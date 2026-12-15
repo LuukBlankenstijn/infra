@@ -27,6 +27,7 @@ data:
     max_upload_size: 100M
     media_retention:
       remote_media_lifetime: 30d
+    redaction_retention_period: 30d
     enable_registration: false
     allow_public_rooms_over_federation: false
     allow_public_rooms_without_auth: false
