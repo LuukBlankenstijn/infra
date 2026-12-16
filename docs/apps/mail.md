@@ -43,6 +43,9 @@ flowchart LR
 - SMTP2GO is on the free plan: 1,000 messages a month, 200 a day. Bounces from
   remote servers go to SMTP2GO's return domain `em1336153.lubla.nl` and show up in
   its dashboard, not in Stalwart.
+- Stalwart sends no reports to other domains: DMARC aggregate and failure, TLS,
+  SPF and DKIM reports are off, so they don't use the SMTP2GO quota. Reports
+  other servers send about `lubla.nl` still arrive at `dmarc@lubla.nl`.
 
 ## DNS
 
