@@ -71,6 +71,7 @@ spec:
         CPUThrottlingHigh: true
         NodeRAIDDegraded: true
         NodeRAIDDiskFailure: true
+        KubeJobFailed: true
       additionalRuleGroupLabels:
         general:
           group: meta

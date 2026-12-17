@@ -23,9 +23,9 @@ spec:
             - |
               set -eu
               env=$(readlink -f /nix/var/nix/profiles/default)
-              nix --extra-experimental-features nix-command copy --no-check-sigs --to "local?root=/mnt/nix" "$env"
-              nix-env --store "local?root=/mnt/nix" --profile /mnt/nix/var/nix/profiles/default --set "$env"
-              nix-env --store "local?root=/mnt/nix" --profile /mnt/nix/var/nix/profiles/default --delete-generations old
+              nix --extra-experimental-features nix-command copy --no-check-sigs --to "local?root=/mnt" "$env"
+              nix-env --store "local?root=/mnt" --profile /mnt/nix/var/nix/profiles/default --set "$env"
+              nix-env --store "local?root=/mnt" --profile /mnt/nix/var/nix/profiles/default --delete-generations old
           volumeMounts:
             - name: nix
               mountPath: /mnt/nix

@@ -39,7 +39,7 @@ Loki's ruler sends to the same Alertmanager.
 | Flux, certificates, ingress, OpenBao, external-secrets, device certificates, the iroh relay on the edge, the MCP gateway and its servers | `rules/platform.yaml` |
 | Postgres, MariaDB, Longhorn, Garage, their backups and the weekly restore test | `rules/data.yaml` |
 | edge and home-gateway reporting, the printer's access point on home-gateway, disks, GPU, comin, the frp tunnel | `rules/infra.yaml` |
-| public endpoints probed from inside the cluster; Home Assistant, mosquitto, Ollama, tunnelrs, memo, niks3, the CI runners and their Nix daemon, Synapse and Matrix bridge workloads; Stalwart and Bulwark, the mail queue, SMTP2GO relay failures and daily volume, the mail configuration Job | `rules/apps.yaml` |
+| public endpoints probed from inside the cluster; failed Jobs; Home Assistant, mosquitto, Ollama, tunnelrs, memo, niks3, the CI runners and their Nix daemon, Synapse and Matrix bridge workloads; Stalwart and Bulwark, the mail queue, SMTP2GO relay failures and daily volume, the mail configuration Job | `rules/apps.yaml` |
 | bridges losing their chat-network login, Synapse failing to reach a bridge, memo's calendar export to Stalwart failing, from logs | `rules/apps-logs.yaml` (Loki) |
 | Alertmanager, rulers, ingestion, ntfy, the Matrix alert receiver, Alloy | `rules/meta.yaml` |
 | login failures and SSH logins, from logs; `SshLogin` skips logins between `zenbook` (`10.16.240.1`) and `thinkpad` (`10.16.240.92`) over NetBird | `rules/security.yaml` (Loki) |
@@ -48,7 +48,10 @@ The kube-prometheus-stack release disables everything but `defaultRules`, drops
 the groups for components k3s does not expose separately (etcd, scheduler,
 controller-manager, proxy) and those for Prometheus and the operator, and
 disables `KubeCPUOvercommit`/`KubeMemoryOvercommit` (always firing on one node),
-`CPUThrottlingHigh` and the RAID alerts.
+`CPUThrottlingHigh` and the RAID alerts. `KubeJobFailed` is replaced by one in
+`rules/apps.yaml` that ignores a CronJob's failed run once a later run of the
+same CronJob succeeded; the upstream rule keeps firing for as long as the failed
+Job object exists, and a CronJob keeps its last failed Job until the next failure.
 
 ### Labels
 

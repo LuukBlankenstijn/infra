@@ -5,6 +5,26 @@ metadata:
   namespace: observability
 spec:
   groups:
+    - name: jobs
+      labels:
+        group: apps
+      rules:
+        - alert: KubeJobFailed
+          expr: |
+            kube_job_failed{job="kube-state-metrics"} > 0
+            unless on (namespace, job_name)
+            (
+              kube_job_status_start_time{job="kube-state-metrics"}
+                * on (namespace, job_name) group_left (owner_name) kube_job_owner{job="kube-state-metrics", owner_kind="CronJob"}
+              < on (namespace, owner_name) group_left ()
+              label_replace(kube_cronjob_status_last_successful_time{job="kube-state-metrics"}, "owner_name", "$1", "cronjob", "(.+)")
+            )
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Job {{ $labels.namespace }}/{{ $labels.job_name }} failed"
+            description: "A failed run of a CronJob stops firing once a later run succeeds; the Job object itself stays until the CronJob's failedJobsHistoryLimit pushes it out."
     - name: public-endpoints
       labels:
         group: apps
