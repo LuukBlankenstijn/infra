@@ -5,7 +5,7 @@ locals {
 
 module "flux_operator_bootstrap" {
   source  = "controlplaneio-fluxcd/flux-operator-bootstrap/kubernetes"
-  version = "0.10.0"
+  version = "0.11.0"
 
   revision = 1
 
