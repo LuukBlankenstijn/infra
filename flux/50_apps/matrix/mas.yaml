@@ -84,7 +84,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: mas
-          image: ghcr.io/element-hq/matrix-authentication-service:1.30.0
+          image: ghcr.io/element-hq/matrix-authentication-service:1.31.1
           args:
             - --config=/etc/mas/config/config.yaml
             - --config=/etc/mas/database/database.yaml
