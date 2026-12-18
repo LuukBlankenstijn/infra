@@ -121,4 +121,4 @@ keypair changes the ID, so every client's relay URL and `agent.toml` change too.
 `rules/apps.yaml` group `memo`: `MemoWorkloadDown` (a Deployment has no
 available replica) and `MemoTunnelDown` (the blackbox TLS probe of port 22000 or
 22067 fails). Certificate `memo/memo-server` is covered by
-`CertificateNotReady` and `CertificateExpiringSoon`.
+`CertificateNotReady` and `CertificateRenewalOverdue`.

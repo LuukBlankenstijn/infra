@@ -41,13 +41,13 @@ spec:
             severity: warning
           annotations:
             summary: "Certificate {{ $labels.namespace }}/{{ $labels.name }} is not ready"
-        - alert: CertificateExpiringSoon
-          expr: (certmanager_certificate_expiration_timestamp_seconds - time()) < 14 * 86400
+        - alert: CertificateRenewalOverdue
+          expr: time() - certmanager_certificate_renewal_timestamp_seconds > 3600
           for: 1h
           labels:
             severity: warning
           annotations:
-            summary: "Certificate {{ $labels.namespace }}/{{ $labels.name }} expires in {{ $value | humanizeDuration }} and has not been renewed"
+            summary: "Certificate {{ $labels.namespace }}/{{ $labels.name }} is {{ $value | humanizeDuration }} past its renewal time and has not been renewed"
         - alert: PhoneCertificateExpiringSoon
           expr: (x509_cert_not_after{secret_name="device-certificates"} - time()) < 30 * 86400
           for: 1h
