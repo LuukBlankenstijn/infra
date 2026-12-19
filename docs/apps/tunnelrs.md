@@ -21,6 +21,10 @@ flowchart LR
 ## Components
 
 `flux/40_services/tunnelrs`, namespace `tunnelrs` (Pod Security `restricted`).
+`server.toml`, `ctl.toml` and `operator.toml` there become ConfigMaps with a
+content hash in their name (`configMapGenerator`), so editing one, such as
+adding an `admin_keys` entry, rolls the Deployment that reads it. Neither
+binary reloads its config while running.
 
 | What | Details |
 | --- | --- |

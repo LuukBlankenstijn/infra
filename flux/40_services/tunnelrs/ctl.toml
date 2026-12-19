@@ -1,0 +1,6 @@
+key_path = "/etc/tunnelrs/keys/ctl.key"
+
+[server]
+id = "5387b0ee57707157ac4b3107c339e88659913bc2cb32b90dd6f0a0bf9d764d62"
+addrs = ["127.0.0.1:7842"]
+

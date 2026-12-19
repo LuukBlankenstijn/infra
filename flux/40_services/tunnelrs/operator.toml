@@ -1,0 +1,16 @@
+key_path = "/etc/tunnelrs/keys/operator.key"
+namespace = "tunnelrs"
+
+[server]
+id = "5387b0ee57707157ac4b3107c339e88659913bc2cb32b90dd6f0a0bf9d764d62"
+addrs = ["tunnelrs.tunnelrs.svc.cluster.local:7842"]
+
+[service]
+name = "tunnelrs"
+http_port = 8080
+tls_port = 8443
+
+[modes]
+terminate = { template = "traefik-ingressroute" }
+passthrough = { template = "traefik-ingressroutetcp" }
+
