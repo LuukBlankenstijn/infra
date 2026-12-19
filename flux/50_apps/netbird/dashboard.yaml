@@ -33,7 +33,7 @@ spec:
     spec:
       containers:
         - name: dashboard
-          image: netbirdio/dashboard:v2.102.1
+          image: netbirdio/dashboard:v2.103.1
           ports:
             - containerPort: 80
           envFrom:
