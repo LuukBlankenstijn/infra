@@ -41,8 +41,9 @@ resource "authentik_provider_oauth2" "bulwark" {
 
   allowed_redirect_uris = [
     {
-      matching_mode = "regex"
-      url           = "https://${replace(local.bulwark_host, ".", "\\.")}/.*"
+      matching_mode     = "regex"
+      url               = "https://${replace(local.bulwark_host, ".", "\\.")}/.*"
+      redirect_uri_type = "authorization"
     },
   ]
 }

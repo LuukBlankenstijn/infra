@@ -18,12 +18,14 @@ resource "authentik_provider_oauth2" "openbao" {
 
   allowed_redirect_uris = [
     {
-      matching_mode = "strict"
-      url           = "${var.bao_address}/ui/vault/auth/oidc/oidc/callback"
+      matching_mode     = "strict"
+      url               = "${var.bao_address}/ui/vault/auth/oidc/oidc/callback"
+      redirect_uri_type = "authorization"
     },
     {
-      matching_mode = "strict"
-      url           = "http://localhost:8250/oidc/callback"
+      matching_mode     = "strict"
+      url               = "http://localhost:8250/oidc/callback"
+      redirect_uri_type = "authorization"
     },
   ]
 }

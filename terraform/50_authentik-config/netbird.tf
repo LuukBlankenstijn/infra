@@ -42,12 +42,14 @@ resource "authentik_provider_oauth2" "netbird" {
 
   allowed_redirect_uris = [
     {
-      matching_mode = "strict"
-      url           = "https://${local.netbird_host}/oauth2/callback"
+      matching_mode     = "strict"
+      url               = "https://${local.netbird_host}/oauth2/callback"
+      redirect_uri_type = "authorization"
     },
     {
-      matching_mode = "strict"
-      url           = "https://${local.netbird_host}/oauth2/logout/callback"
+      matching_mode     = "strict"
+      url               = "https://${local.netbird_host}/oauth2/logout/callback"
+      redirect_uri_type = "authorization"
     },
   ]
 }

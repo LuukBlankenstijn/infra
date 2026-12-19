@@ -39,8 +39,9 @@ resource "authentik_provider_oauth2" "pingvin_share" {
 
   allowed_redirect_uris = [
     {
-      matching_mode = "strict"
-      url           = "https://${local.pingvin_share_host}/api/oauth/callback/oidc"
+      matching_mode     = "strict"
+      url               = "https://${local.pingvin_share_host}/api/oauth/callback/oidc"
+      redirect_uri_type = "authorization"
     },
   ]
 }

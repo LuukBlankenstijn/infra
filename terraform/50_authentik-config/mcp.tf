@@ -15,8 +15,9 @@ resource "authentik_provider_oauth2" "mcp" {
 
   allowed_redirect_uris = [
     {
-      matching_mode = "regex"
-      url           = "^http://(localhost|127\\.0\\.0\\.1):[0-9]+/callback$"
+      matching_mode     = "regex"
+      url               = "^http://(localhost|127\\.0\\.0\\.1):[0-9]+/callback$"
+      redirect_uri_type = "authorization"
     },
   ]
 }
