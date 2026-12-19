@@ -60,12 +60,15 @@ the gateway must be reached by that name.
 ## MCP servers
 
 NetworkPolicy `upstreams` admits traffic to the MCP servers only from the
-gateway, and to port 9090 from namespace `observability`.
+gateway, and to port 9090 from namespace `observability`. The gateway sends
+each upstream the target's hostname without port as `Host`
+(`grafana-mcp.agents.svc`), so a server with a Host allowlist must list that
+form.
 
 | Target | Deployment | Credential | Can |
 | --- | --- | --- | --- |
 | `homeassistant` | `home-assistant-mcp`, `ghcr.io/homeassistant-ai/ha-mcp` (`ha-mcp-web`, port 8086) | Home Assistant long-lived token, `secret/agents/home-assistant` | everything the token's user can: entities, automations, scripts, helpers, dashboards, history. The settings UI is off |
-| `grafana` | `grafana-mcp`, `grafana/mcp-grafana` (streamable HTTP, port 8000) | Grafana service account `mcp` (Editor), `secret/agents/grafana`; callers must present `grafana_mcp_token` from `secret/agents/gateway`, which the gateway sends | queries against Mimir and Loki, dashboards, folders, annotations, alert silences. `--disable-write` with exceptions `update_dashboard`, `create_folder`, the annotation tools and `alerting_silences_write`; no datasource or Grafana alert rule changes |
+| `grafana` | `grafana-mcp`, `grafana/mcp-grafana` (streamable HTTP, port 8000) | Grafana service account `mcp` (Editor), `secret/agents/grafana`; callers must present `grafana_mcp_token` from `secret/agents/gateway`, which the gateway sends | queries against Mimir and Loki, dashboards, folders, annotations, alert silences. `--disable-write` with exceptions `update_dashboard`, `create_folder`, the annotation tools and `alerting_silences_write`; no datasource or Grafana alert rule changes. `--allowed-hosts` lists `grafana-mcp.agents.svc` with and without port |
 | `flux` | HelmRelease `flux-operator-mcp` (port 9090) with chart RBAC off; its ServiceAccount is bound to `view` and to ClusterRole `agents-operator` (`flux-mcp.yaml`): all verbs on core resources except Secrets and `pods/exec`, and on the workload, Flux and operator CRD groups listed there; read-only on CRDs, storage, admission policies and RBAC | none | Flux status, trace, diff, reconcile, suspend, resume; get, apply, patch and delete objects in those groups; logs and events. Secret values are masked. A CRD group missing from `agents-operator` is read-only for agents |
 | `kubernetes` | `kubernetes-mcp`, `quay.io/containers/kubernetes_mcp_server` (port 8080) | ServiceAccount `kubernetes-mcp`, ClusterRole `agents-kubernetes-mcp` | only `pods_exec`, `pods_top`, `nodes_top`, `nodes_stats_summary`, `nodes_log`; Secrets denied |
 
@@ -102,5 +105,6 @@ The Home Assistant token is issued by hand: a long-lived access token named
 | Alert | Fires when |
 | --- | --- |
 | `AgentsWorkloadDown` | a Deployment in `agents` has no available replica for 10 minutes, or the gateway's metric is absent |
+| `AgentsUpstreamRejected` | the gateway logged `mcp: upstream error` in the last 15 minutes (Loki, `rules/platform-logs.yaml`): an upstream refused it, and the gateway then fails the whole session |
 
 A failing `flux-operator-mcp` HelmRelease raises `FluxResourceNotReady`.

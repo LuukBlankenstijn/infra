@@ -1,0 +1,19 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: platform-logs
+  namespace: observability
+  labels:
+    rules.luukblankenstijn.nl/backend: loki
+spec:
+  groups:
+    - name: agents
+      rules:
+        - alert: AgentsUpstreamRejected
+          expr: 'sum(count_over_time({namespace="agents", container="agentgateway"} |= "mcp: upstream error" [15m])) > 0'
+          labels:
+            group: platform
+            severity: warning
+          annotations:
+            summary: "An MCP server behind the gateway refused the gateway's request in the last 15 minutes"
+            description: "The gateway fails the whole session when one upstream errors, so agents get no tools at all. Test each upstream with an MCP initialize POST and the Host header the gateway sends (the target's hostname without port), e.g. a Host allowlist that no longer matches after an image bump. `kubectl -n agents logs deploy/gateway | grep 'upstream error'`."
