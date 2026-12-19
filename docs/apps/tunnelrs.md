@@ -48,7 +48,8 @@ Every party is an iroh key; the public half is its ID.
 | --- | --- | --- |
 | server | `5387b0ee57707157ac4b3107c339e88659913bc2cb32b90dd6f0a0bf9d764d62` | the ID connectors and the operator dial |
 | operator | `311647e83ce93f3747adb8e7867fcbe9b9cf55ecd9f117b4c093bf47f44a3f5b` | `watcher`: route watch stream only |
-| ctl | `7009ade18de0f5c077a42b210dd99bf55ab17a8b440c67a057b6b196ec148866` | `admin`: approve, deny, revoke, forget |
+| ctl (server pod) | `7009ade18de0f5c077a42b210dd99bf55ab17a8b440c67a057b6b196ec148866` | `admin`: approve, deny, revoke, forget |
+| ctl (zenbook) | `e0f5435b46b3dfb7d4174041fa17b778eccb9030ab58ad9bc3b4d2abce87c646` | `admin`, key in `~/.config/tunnelrs/ctl.key` on zenbook, config from the nix-config Home Manager module |
 
 The private keys are `tunnelrs.server_key`, `tunnelrs.operator_key` and
 `tunnelrs.ctl_key` in `secrets/apps.yaml`. `terraform/40_openbao-config` copies
