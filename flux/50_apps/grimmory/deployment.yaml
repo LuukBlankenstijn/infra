@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: grimmory
-          image: grimmory/grimmory:v3.6.0
+          image: grimmory/grimmory:v3.7.0
           ports:
             - containerPort: 6060
           env:
