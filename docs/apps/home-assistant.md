@@ -70,11 +70,13 @@ humidity in Climate. Its Corner Sensor section shows the BH1750 illuminance,
 both radar presence sensors, the LD2450 target count and a six-hour illuminance
 graph.
 
-The sunrise wake-up starts at `input_datetime.wake_up_time` minus
-`input_number.wake_up_light_duration` (template helper
-`sensor.sunrise_wake_up_start`). It does not follow the phone's alarm: the Xiaomi
-Clock app reports alarms one hour early to `sensor.phone_next_alarm`, and calendar
-reminders show up there too.
+The sunrise wake-up follows the phone's Clock alarm. `sensor.phone_next_alarm`
+only reports `com.android.deskclock` (companion app allow list). The Xiaomi Clock
+app reports each alarm one hour early, so between 18:00 and 03:00 the automation
+`automation.wake_up_latch_phone_alarm` stores the reported morning alarm (04:00 to
+11:00) plus one hour in `input_datetime.phone_wake_alarm`, and clears it when the
+alarm is switched off. `sensor.sunrise_wake_up_start` is that time minus
+`input_number.wake_up_light_duration`; without an alarm there is no sunrise.
 
 ## Mosquitto
 
