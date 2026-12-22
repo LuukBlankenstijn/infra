@@ -42,6 +42,11 @@ empty when missing. Everything else (integrations, users, history) lives in
 The only custom integration, `elegoo_printer`, is installed by the second
 initContainer at a pinned release; see [3D printer](printer.md#home-assistant).
 
+Dashboard cards from the Marketplace (Plotly graph card, card-mod) are installed
+from the UI and live on the volume. `configuration.yaml` also loads card-mod via
+`frontend.extra_module_url`, so its styles apply on the first page load instead
+of only after a refresh.
+
 The `http` integration is configured in the UI (Settings → System → Network),
 since YAML for it is deprecated: use `X-Forwarded-For` and trust the pod CIDR
 `10.42.0.0/16` (Traefik), otherwise Home Assistant rejects proxied requests with

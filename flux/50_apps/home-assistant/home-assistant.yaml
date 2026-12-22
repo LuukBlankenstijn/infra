@@ -10,6 +10,10 @@ data:
     automation ui: !include automations.yaml
     scene ui: !include scenes.yaml
     script ui: !include scripts.yaml
+
+    frontend:
+      extra_module_url:
+        - /local/community/lovelace-card-mod/card-mod.js
 ---
 apiVersion: apps/v1
 kind: Deployment
