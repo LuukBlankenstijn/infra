@@ -75,8 +75,10 @@ only reports `com.android.deskclock` (companion app allow list). The Xiaomi Cloc
 app reports each alarm one hour early, so between 18:00 and 03:00 the automation
 `automation.wake_up_latch_phone_alarm` stores the reported morning alarm (04:00 to
 11:00) plus one hour in `input_datetime.phone_wake_alarm`, and clears it when the
-alarm is switched off. `sensor.sunrise_wake_up_start` is that time minus
-`input_number.wake_up_light_duration`; without an alarm there is no sunrise.
+alarm moves to another day. `sensor.sunrise_wake_up_start` is that time minus
+`input_number.wake_up_light_duration`; without an alarm there is no sunrise, and
+`automation.wake_up_warn_when_no_sunrise_is_planned` sends a phone notification
+at bedtime and at 23:30 when the phone is home.
 
 ## Mosquitto
 
