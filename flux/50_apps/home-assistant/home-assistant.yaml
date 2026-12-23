@@ -54,7 +54,7 @@ spec:
           image: ghcr.io/home-assistant/home-assistant:2026.12.3
           env:
             - name: ELEGOO_PRINTER_URL
-              value: https://github.com/danielcherubini/elegoo-homeassistant/archive/refs/tags/v2.16.0.tar.gz
+              value: https://github.com/danielcherubini/elegoo-homeassistant/archive/refs/tags/v2.17.0.tar.gz
           command:
             - sh
             - -ec
