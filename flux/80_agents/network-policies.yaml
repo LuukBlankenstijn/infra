@@ -12,6 +12,20 @@ spec:
     - from:
         - podSelector:
             matchLabels: { app: gateway }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: upstream-metrics
+  namespace: agents
+spec:
+  podSelector:
+    matchExpressions:
+      - key: app
+        operator: In
+        values: ["grafana-mcp", "kubernetes-mcp"]
+  policyTypes: ["Ingress"]
+  ingress:
     - from:
         - namespaceSelector:
             matchLabels:

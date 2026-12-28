@@ -60,8 +60,13 @@ the gateway must be reached by that name.
 ## MCP servers
 
 NetworkPolicy `upstreams` admits traffic to the MCP servers only from the
-gateway, and to port 9090 from namespace `observability`. The gateway sends
-each upstream the target's hostname without port as `Host`
+gateway. NetworkPolicy `upstream-metrics` also admits namespace `observability`
+to port 9090 of `grafana-mcp` and `kubernetes-mcp`, which serves only metrics
+and health there. `flux-operator-mcp` serves MCP itself on port 9090, so it is
+left out, and its chart's own NetworkPolicy, which admits the whole namespace
+`agents`, is off.
+
+The gateway sends each upstream the target's hostname without port as `Host`
 (`grafana-mcp.agents.svc`), so a server with a Host allowlist must list that
 form.
 
