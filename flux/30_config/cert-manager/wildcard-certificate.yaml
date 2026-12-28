@@ -11,3 +11,17 @@ spec:
   dnsNames:
     - luukblankenstijn.nl
     - "*.luukblankenstijn.nl"
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: wildcard-lubla-nl
+  namespace: traefik
+spec:
+  secretName: wildcard-lubla-nl-tls
+  issuerRef:
+    kind: ClusterIssuer
+    name: letsencrypt-dns
+  dnsNames:
+    - lubla.nl
+    - "*.lubla.nl"

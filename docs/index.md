@@ -61,7 +61,8 @@ app is one entry in `local.forward_auth_apps`. Every app is bound to group
 `infra-admins`; `public = true` also binds group `public`, whose members are
 managed in the Authentik UI. Shelfmark is additionally open to group
 `Booklore`. The IngressRoute `authentik/auth-redirect` sends
-`/outpost.goauthentik.io/` on every subdomain to Authentik.
+`/outpost.goauthentik.io/` on every subdomain of `luukblankenstijn.nl` and
+`lubla.nl` to Authentik.
 
 The Minecraft chart puts its version in the `chart` and
 `app.kubernetes.io/version` labels of the StatefulSet's `volumeClaimTemplates`,

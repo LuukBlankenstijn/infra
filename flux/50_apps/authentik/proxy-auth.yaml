@@ -30,7 +30,7 @@ spec:
   entryPoints:
     - websecure
   routes:
-    - match: HostRegexp(`^.+\.luukblankenstijn\.nl$`) && PathPrefix(`/outpost.goauthentik.io/`)
+    - match: HostRegexp(`^.+\.(luukblankenstijn|lubla)\.nl$`) && PathPrefix(`/outpost.goauthentik.io/`)
       priority: 99999
       services:
         - name: authentik-authentik-server
