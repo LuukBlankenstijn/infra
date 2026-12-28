@@ -130,7 +130,11 @@ protocol from `10.42.0.0/16`, the pod CIDR frpc connects from, so applications
 see the real client address. `web` redirects to `websecure`. TLS uses the default
 TLSStore certificate `wildcard-luukblankenstijn-nl-tls` (`luukblankenstijn.nl`
 and `*.luukblankenstijn.nl`, Let's Encrypt DNS-01 through Cloudflare, ClusterIssuer
-`letsencrypt-dns`).
+`letsencrypt-dns`). For `lubla.nl` and `*.lubla.nl` the same store holds
+`wildcard-lubla-nl-tls`, chosen by SNI, so an IngressRoute on either domain needs
+no `tls` section. Add another domain's Certificate first and list it in the store
+only once its Secret exists: a store that names a missing Secret may fail to load
+as a whole, default certificate included.
 
 `mqtt.luukblankenstijn.nl` on 443 is a TCP route with TLS passthrough to mosquitto; see [Home Assistant](../apps/home-assistant.md#mosquitto).
 
