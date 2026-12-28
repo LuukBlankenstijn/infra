@@ -25,3 +25,4 @@ spec:
   dnsNames:
     - lubla.nl
     - "*.lubla.nl"
+    - "*.preview.lubla.nl"

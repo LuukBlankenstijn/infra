@@ -130,9 +130,11 @@ protocol from `10.42.0.0/16`, the pod CIDR frpc connects from, so applications
 see the real client address. `web` redirects to `websecure`. TLS uses the default
 TLSStore certificate `wildcard-luukblankenstijn-nl-tls` (`luukblankenstijn.nl`
 and `*.luukblankenstijn.nl`, Let's Encrypt DNS-01 through Cloudflare, ClusterIssuer
-`letsencrypt-dns`). For `lubla.nl` and `*.lubla.nl` the same store holds
-`wildcard-lubla-nl-tls`, chosen by SNI, so an IngressRoute on either domain needs
-no `tls` section. Add another domain's Certificate first and list it in the store
+`letsencrypt-dns`). For `lubla.nl`, `*.lubla.nl` and `*.preview.lubla.nl` the same
+store holds `wildcard-lubla-nl-tls`, chosen by SNI, so an IngressRoute on either
+domain needs no `tls` section. DNS needs no record for `*.preview.lubla.nl`:
+`*.lubla.nl` matches deeper names too. Adding one would stop `preview.lubla.nl`
+itself from resolving through the wildcard. Add another domain's Certificate first and list it in the store
 only once its Secret exists: a store that names a missing Secret may fail to load
 as a whole, default certificate included.
 
