@@ -11,7 +11,7 @@ data:
       name: restore-test
       namespace: postgres
     spec:
-      imageName: ghcr.io/cloudnative-pg/postgresql:18.6-system-trixie
+      imageName: ghcr.io/cloudnative-pg/postgresql:18.7-system-trixie
       instances: 1
       enableSuperuserAccess: false
       storage:
