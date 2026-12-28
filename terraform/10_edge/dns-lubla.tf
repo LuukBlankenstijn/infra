@@ -1,3 +1,21 @@
+resource "cloudflare_dns_record" "lubla_wildcard" {
+  zone_id = var.lubla_zone_id
+  name    = "*.lubla.nl"
+  type    = "CNAME"
+  content = cloudflare_dns_record.edge.name
+  ttl     = 1
+  proxied = false
+}
+
+resource "cloudflare_dns_record" "lubla_apex" {
+  zone_id = var.lubla_zone_id
+  name    = "lubla.nl"
+  type    = "A"
+  content = hcloud_server.edge.ipv4_address
+  ttl     = 1
+  proxied = false
+}
+
 resource "cloudflare_dns_record" "lubla_smtp2go_return" {
   zone_id = var.lubla_zone_id
   name    = "em1336153.lubla.nl"

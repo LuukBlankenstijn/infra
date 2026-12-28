@@ -20,7 +20,7 @@ flowchart LR
 | What | Value |
 | --- | --- |
 | Server | Hetzner Cloud `edge`, type `cx22`, location `nbg1`, `49.12.197.36` |
-| DNS | `hertzner.luukblankenstijn.nl` and the apex `luukblankenstijn.nl` as A records to the server, `*.luukblankenstijn.nl` CNAME to `hertzner`, all unproxied |
+| DNS | `hertzner.luukblankenstijn.nl` and the apex `luukblankenstijn.nl` as A records to the server, `*.luukblankenstijn.nl` CNAME to `hertzner`; the apex `lubla.nl` and `*.lubla.nl` likewise; all unproxied |
 | OS | NixOS from `nixosConfigurations.edge` (`nix/hosts/edge`) |
 | Login | user `luuk`, keys from `https://github.com/LuukBlankenstijn.keys`, passwordless sudo, no root login, no passwords; see [NixOS hosts](../hosts.md) |
 

@@ -30,7 +30,7 @@ CA chain per phone). See [Observability](../observability/index.md#device-ca).
 
 | Root | State key | Manages | `.envrc` adds |
 | --- | --- | --- | --- |
-| `10_edge` | `edge/terraform.tfstate` | Hetzner server `edge` and its firewall (ports from `nix/hosts/edge/ports.json`); Cloudflare records `hertzner.luukblankenstijn.nl`, `*.luukblankenstijn.nl` and `mail.luukblankenstijn.nl`, and the `lubla.nl` [mail records](../apps/mail.md#dns) | `TF_VAR_hcloud_token`, `TF_VAR_cloudflare_api_token`, `TF_VAR_cloudflare_zone_id`, `TF_VAR_lubla_zone_id` |
+| `10_edge` | `edge/terraform.tfstate` | Hetzner server `edge` and its firewall (ports from `nix/hosts/edge/ports.json`); Cloudflare records `hertzner.luukblankenstijn.nl`, `*.luukblankenstijn.nl` and `mail.luukblankenstijn.nl`, and for `lubla.nl` the apex, the wildcard and the [mail records](../apps/mail.md#dns) | `TF_VAR_hcloud_token`, `TF_VAR_cloudflare_api_token`, `TF_VAR_cloudflare_zone_id`, `TF_VAR_lubla_zone_id` |
 | `20_cluster-bootstrap` | `cluster-bootstrap/terraform.tfstate` | namespace `sealed-secrets` and the pinned sealing key `sealing-key-pinned`; flux-operator and the FluxInstance, read from `flux/clusters/home/flux-system` | `TF_VAR_sealed_secrets_key` |
 | `30_flux` | - | no configuration; step 30 is Flux reconciling `flux/` | - |
 | `40_openbao-config` | `openbao-config/terraform.tfstate` | mount `secret`: generated secrets and values copied from sops; their policies and `secret-<namespace>` roles; mount `transit` | `TF_VAR_bao_jwt`, `TF_VAR_app_secrets`, `TF_VAR_frp_token`, `TF_VAR_netbird_secrets`, `TF_VAR_ntfy_heartbeat_token`, `TF_VAR_pi_tunnel_secret_key` |

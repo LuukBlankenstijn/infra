@@ -50,7 +50,8 @@ flowchart LR
 ## DNS
 
 `terraform/10_edge`: `dns.tf` holds `mail.luukblankenstijn.nl`; `dns-lubla.tf`
-holds the `lubla.nl` records (zone id `lubla_zone_id` in
+holds the `lubla.nl` records, including the apex and wildcard for
+[websites](../cluster/edge.md#the-edge-vps) (zone id `lubla_zone_id` in
 `secrets/cloudflare.yaml`).
 
 | Record | Value |

@@ -410,6 +410,18 @@ spec:
             }
 
             target {
+              name    = "lubla-apex"
+              address = "lubla.nl:443"
+              module  = "mqtts"
+            }
+
+            target {
+              name    = "lubla-wildcard"
+              address = "probe.lubla.nl:443"
+              module  = "mqtts"
+            }
+
+            target {
               name    = "memo-sync"
               address = "sync.luukblankenstijn.nl:22000"
               module  = "syncthing_tls"
