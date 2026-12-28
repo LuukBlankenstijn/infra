@@ -32,9 +32,15 @@ binary reloads its config while running.
 | Service `tunnelrs` | `8080/tcp` plain HTTP for terminate routes, `8443/tcp` TLS passthrough routes, `7842/udp` iroh for the in-cluster operator |
 | `tunnelrs-operator` Deployment | image `ghcr.io/luukblankenstijn/tunnelrs/operator`; watches the server's routes and server-side applies an `IngressRoute` (terminate) or `IngressRouteTCP` with TLS passthrough (passthrough) per hostname in namespace `tunnelrs`, labelled `app.kubernetes.io/managed-by=tunnelrs-operator`. Role: Traefik `ingressroutes`/`ingressroutetcps` and `events` in `tunnelrs` only |
 
-Terminate routes get TLS on `websecure` from the default TLSStore certificate, so
-only hostnames under `luukblankenstijn.nl` get a valid certificate. Passthrough
-routes need their own certificate on the backend.
+Terminate routes get TLS on `websecure` from the
+[default TLSStore](../cluster/edge.md#traefik), so only hostnames matching
+`*.luukblankenstijn.nl`, `*.lubla.nl` or `*.preview.lubla.nl` get a valid
+certificate. Passthrough routes need their own certificate on the backend.
+
+A connector can expose a wildcard such as `*.preview.lubla.nl` (connector, server
+and operator v0.2.0 or later). `*` is the whole first label and matches exactly
+one label; an exact hostname wins over it, even while offline. A passthrough
+wildcard hides terminate hostnames below it.
 
 The server and the connectors reach each other through the public iroh relay on
 the edge, `https://relay.luukblankenstijn.nl:8443` (`[iroh] relays` in
@@ -76,7 +82,8 @@ ctl forget <hostname>
 ```
 
 `approve` without `--hosts` grants exactly the hostnames the connector
-requested; approving again replaces the grant. `revoke` closes the connector's
+requested, and for a wildcard every hostname it matches; approving again replaces
+the grant. `revoke` closes the connector's
 session at once. A route whose connectors are all offline answers 503 and keeps
 its hostname for 24 hours, then it is withdrawn and the operator deletes its
 IngressRoute.
