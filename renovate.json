@@ -35,6 +35,16 @@
       "depNameTemplate": "fluxcd/flux2",
       "datasourceTemplate": "github-releases",
       "extractVersionTemplate": "^v(?<version>.+)$"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^flux/.+\\.yaml$/"
+      ],
+      "matchStrings": [
+        "imageName: (?<depName>[^:\\s]+):(?<currentValue>[^@\\s]+)"
+      ],
+      "datasourceTemplate": "docker"
     }
   ],
   "platformAutomerge": true,
@@ -66,7 +76,8 @@
     },
     {
       "matchPackageNames": [
-        "docker.io/library/mariadb"
+        "docker.io/library/mariadb",
+        "ghcr.io/cloudnative-pg/postgresql"
       ],
       "matchUpdateTypes": [
         "major"

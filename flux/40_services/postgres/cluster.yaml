@@ -4,6 +4,7 @@ metadata:
   name: postgres
   namespace: postgres
 spec:
+  imageName: ghcr.io/cloudnative-pg/postgresql:18.6-system-trixie
   instances: 1
   enableSuperuserAccess: false
   storage:

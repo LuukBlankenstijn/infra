@@ -6,6 +6,12 @@ shares it; each gets its own role and database. The operator (chart
 `cloudnative-pg`) and the Barman Cloud plugin run in namespace `cnpg` from the
 `controllers` layer.
 
+`imageName` in `cluster.yaml` pins the version, and the
+[restore test](backups.md#restore-test) pins the same one. Renovate bumps both
+within PostgreSQL 18 and skips major versions: a major upgrade takes the
+database down for `pg_upgrade`, and older base backups still need the old major
+version to restore.
+
 ## Adding a database
 
 `terraform/40_databases/postgres.tf` owns every application role, database and

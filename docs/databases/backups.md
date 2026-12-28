@@ -41,6 +41,7 @@ the retention window:
 
 ```yaml
 spec:
+  imageName: ghcr.io/cloudnative-pg/postgresql:18.6-system-trixie
   bootstrap:
     recovery:
       source: origin
@@ -54,6 +55,11 @@ spec:
           barmanObjectName: postgres
           serverName: postgres
 ```
+
+`imageName` must have the PostgreSQL major version the backup was taken with: a
+base backup is a copy of the data directory, which another major version cannot
+open. Without `imageName` the operator uses its own default, which can be a
+newer major version.
 
 The restored cluster must archive under a different `serverName` (or bucket):
 two clusters archiving to one prefix corrupt each other's WAL timeline.
@@ -150,6 +156,9 @@ It checks over `kubectl exec` with the database images' own clients. The copies
 use `longhorn-single`, which no Longhorn backup job picks up. The copies and
 their PVCs (mariadb-operator keeps a StatefulSet's PVC when the `MariaDB` is
 deleted) are removed on exit and again before each run.
+
+The Postgres copy pins the same `imageName` as production; both must change
+together.
 
 To run it now:
 
