@@ -106,6 +106,13 @@ which starts `/jmap/jmap-mcp` per request. An init container copies the binary
 from the jmap-mcp image, mounted as an image volume. Attachments over 1 MiB that
 are not text or small images cannot be fetched.
 
+agentgateway answers `subscriptions/listen` for a stdio server with 503 instead
+of method-not-found, so every modern client session makes the gateway log
+`upstream 'mail' failed during fanout` with code 503, although the mail tools
+keep working. `AgentsUpstreamRejected` ignores that line and watches the 5xx
+responses of the jmap-mcp agentgateway instead, except for
+`subscriptions/listen`.
+
 ## Admission policies
 
 Two ValidatingAdmissionPolicies apply to every ServiceAccount in `agents`:
@@ -144,6 +151,6 @@ hour, and `jmap-mcp` needs a restart to read it.
 | Alert | Fires when |
 | --- | --- |
 | `AgentsWorkloadDown` | a Deployment in `agents` has no available replica for 10 minutes, or the gateway's metric is absent |
-| `AgentsUpstreamRejected` | the gateway logged `mcp: upstream error` or `failed during fanout` in the last 15 minutes (Loki, `rules/platform-logs.yaml`): a server refused it or is down, and its tools are missing |
+| `AgentsUpstreamRejected` | the gateway logged `mcp: upstream error` or `failed during fanout` in the last 15 minutes (Loki, `rules/platform-logs.yaml`): a server refused it or is down, and its tools are missing. For `mail`, a 503 counts only from the jmap-mcp agentgateway's own log, for any method but `subscriptions/listen` |
 
 A failing `flux-operator-mcp` HelmRelease raises `FluxResourceNotReady`.

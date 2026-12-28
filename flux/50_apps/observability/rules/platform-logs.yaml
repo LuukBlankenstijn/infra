@@ -10,10 +10,13 @@ spec:
     - name: agents
       rules:
         - alert: AgentsUpstreamRejected
-          expr: 'sum(count_over_time({namespace="agents", container="agentgateway"} |~ "mcp: upstream error|failed during fanout" [15m])) > 0'
+          expr: |
+            sum(count_over_time({namespace="agents", container="agentgateway"} |~ "mcp: upstream error|failed during fanout" != "upstream 'mail' failed during fanout, skipping: http upstream error: http request failed with code: 503" [15m])) > 0
+            or
+            sum(count_over_time({namespace="agents", container="agentgateway", pod=~"jmap-mcp-.*"} |= "http.status" | json | http_status >= 500 and mcp_method_name != "subscriptions/listen" [15m])) > 0
           labels:
             group: platform
             severity: warning
           annotations:
             summary: "An MCP server behind the gateway refused the gateway's request in the last 15 minutes"
-            description: "The gateway leaves that server's tools out and keeps the others, so agents silently miss them. The log line names the target: `kubectl -n agents logs deploy/gateway | grep -E 'upstream error|failed during fanout'`. For target mail see also `kubectl -n agents logs deploy/jmap-mcp`: Stalwart may be down or its API key expired. Otherwise test the server with an MCP initialize POST and the Host header the gateway sends (the target's hostname without port), e.g. a Host allowlist that no longer matches after an image bump."
+            description: "The gateway leaves that server's tools out and keeps the others, so agents silently miss them. The log line names the target: `kubectl -n agents logs deploy/gateway | grep -E 'upstream error|failed during fanout'`; a 503 from mail shows up in `kubectl -n agents logs deploy/jmap-mcp | grep '\"http.status\":5'` instead. For mail: Stalwart may be down or its API key expired. Otherwise test the server with an MCP initialize POST and the Host header the gateway sends (the target's hostname without port), e.g. a Host allowlist that no longer matches after an image bump."
