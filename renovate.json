@@ -114,7 +114,7 @@
       "matchDepNames": [
         "nix-config"
       ],
-      "automerge": true
+      "automerge": false
     }
   ],
   "nix": {

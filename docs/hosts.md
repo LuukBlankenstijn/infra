@@ -38,8 +38,10 @@ reset: deploy it once by hand, then `systemctl stop comin`, move `/var/lib/comin
 aside and start comin again.
 
 nix-config is a flake input pinned in `flake.lock`. Renovate opens a PR when
-nix-config's `main` moves and automerges it once `check` passes, so a change to a
-shared module reaches these hosts without a manual bump.
+nix-config's `main` moves. It is merged by hand, because the bump can carry a
+NixOS release jump, which comin would switch to live. `flake.lock` pins the head
+of nix-config's branch `infra-network-policy`; keep that branch until the input
+moves to `main`.
 
 To deploy by hand, building on the target:
 
