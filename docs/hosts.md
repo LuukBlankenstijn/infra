@@ -73,6 +73,13 @@ There is no age limit on images: `extraKubeletConfig` becomes the kubelet's
 `--config` file, and k3s's drop-in `kubelet.conf.d/00-k3s-defaults.conf`, which
 overrides it, sets `imageMaximumGCAge` to `0s`. The thresholds are enough.
 
+## home-server's pod limit
+
+`services.k3s.extraKubeletConfig` sets `maxPods` to 200; the kubelet's default of
+110 is too low for one node running everything. The node's pod range
+`10.42.0.0/24` holds about 250 addresses, so the limit cannot go much higher.
+`KubeletTooManyPods` fires at 95% of it.
+
 ## Installing home-gateway
 
 `packages.aarch64-linux.home-gateway-sd-image` is

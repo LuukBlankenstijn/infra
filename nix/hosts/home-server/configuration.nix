@@ -59,6 +59,7 @@
   services.k3s.extraKubeletConfig = {
     imageGCHighThresholdPercent = 65;
     imageGCLowThresholdPercent = 55;
+    maxPods = 200;
   };
 
   services.prometheus.exporters = {
