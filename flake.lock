@@ -502,11 +502,11 @@
         "zen-browser": "zen-browser"
       },
       "locked": {
-        "lastModified": 1792354880,
-        "narHash": "sha256-cUhO0NL5tzChnOCJA+kcf4IesLFCWkl8ryDBvb5vCNM=",
+        "lastModified": 1798458285,
+        "narHash": "sha256-NX19vLlROW6cYSrgKTFtFpKBpaM3LrziW/y5LX++Geg=",
         "owner": "LuukBlankenstijn",
         "repo": "nix-config",
-        "rev": "4edb9d4c97c3b5347d6359c8ad56d15ae278fa42",
+        "rev": "ace9772c4feebde9b847065038fab69f20c127d0",
         "type": "github"
       },
       "original": {
