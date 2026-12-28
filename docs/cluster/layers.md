@@ -54,3 +54,22 @@ with `prune: true`, `wait: true` and ordering only through `dependsOn`:
   refetches the index, the HelmRelease cannot find that version, fails, and
   holds up its layer and every layer after it. OCI repositories have no index
   and keep `24h`.
+
+## NetworkPolicies
+
+k3s's embedded kube-router enforces them; nix-config's k3s module must not pass
+`--disable-network-policy`. A namespace without a policy is open to every pod.
+Nothing on `home-server` itself may add native nft rules to the `filter` table's
+`FORWARD` chain, as a NetBird client on the host does: iptables then fails with
+`cmp sreg undef` when k3s checks its own rules, and k3s crash-loops. NetBird
+clients in pods are fine, they have their own network namespace.
+Traffic from the node itself (kubelet probes, API server webhooks,
+`kubectl port-forward`) is always admitted.
+
+A policy that selects a pod must admit its scrapes too: Prometheus targets are
+reached from namespace `observability`. The Longhorn chart ships its own
+policies without that rule, so `20_controllers/longhorn/network-policy.yaml`
+adds port 9500.
+
+`NetworkPolicyNotEnforced` fires when `alloy-metrics` can open a connection to
+`flux-operator-mcp:9090`, which `agents/upstreams` forbids.

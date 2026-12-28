@@ -134,3 +134,11 @@ spec:
           annotations:
             summary: "agents/{{ $labels.deployment }} has no available replica"
             description: "Without the gateway agents have no MCP access to the infra; without an upstream its tools are missing from the gateway."
+        - alert: NetworkPolicyNotEnforced
+          expr: probe_success{job="network-policy"} == 1 or absent(probe_success{job="network-policy"})
+          for: 30m
+          labels:
+            severity: critical
+          annotations:
+            summary: "NetworkPolicies are not enforced, or the check for it is not running"
+            description: "alloy-metrics reached flux-operator-mcp, which NetworkPolicy agents/upstreams forbids. Every pod can then reach every other pod, including MCP servers without a login. Check that k3s on home-server runs without --disable-network-policy and look for network_policy_controller in journalctl -u k3s."

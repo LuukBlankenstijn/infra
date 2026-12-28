@@ -509,6 +509,36 @@ spec:
             forward_to      = [prometheus.remote_write.mimir.receiver]
           }
 
+          prometheus.exporter.blackbox "network_policy" {
+            config = "{ modules: { tcp: { prober: tcp, timeout: 5s, tcp: { preferred_ip_protocol: ip4 } } } }"
+
+            target {
+              name    = "flux-operator-mcp"
+              address = "flux-operator-mcp.agents.svc.cluster.local:9090"
+              module  = "tcp"
+            }
+          }
+
+          discovery.relabel "network_policy" {
+            targets = prometheus.exporter.blackbox.network_policy.targets
+
+            rule {
+              target_label = "job"
+              replacement  = "network-policy"
+            }
+
+            rule {
+              source_labels = ["__param_target"]
+              target_label  = "instance"
+            }
+          }
+
+          prometheus.scrape "network_policy" {
+            targets         = discovery.relabel.network_policy.output
+            scrape_interval = "60s"
+            forward_to      = [prometheus.remote_write.mimir.receiver]
+          }
+
           mimir.rules.kubernetes "rules" {
             address = "http://mimir.observability.svc.cluster.local:8080"
 
