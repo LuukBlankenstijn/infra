@@ -1,0 +1,138 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: jmap-mcp
+  namespace: agents
+data:
+  config.yaml: |
+    config:
+      logging:
+        format: json
+    mcp:
+      port: 3000
+      policies:
+        apiKey:
+          mode: strict
+          keys:
+            - key: "$SERVER_TOKEN"
+        mcpAuthorization:
+          rules:
+            - deny: mcp.tool.name == "send_permissions"
+            - allow: "true"
+        mcpGuardrails:
+          processors:
+            - kind: expression
+              methods: {"tools/call": request}
+              condition: has(mcp.params.arguments) && has(mcp.params.arguments.confirm)
+              reject: "The confirm argument is refused here: only the user can approve, in the prompt the mail server sends. Call again without confirm, from a client that supports MCP elicitation."
+      targets:
+        - name: jmap
+          stdio:
+            cmd: /jmap/jmap-mcp
+            args: [stdio]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: jmap-mcp
+  namespace: agents
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels: { app: jmap-mcp }
+  template:
+    metadata:
+      labels: { app: jmap-mcp, agents.luukblankenstijn.nl/role: upstream }
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        - name: install
+          image: docker.io/library/busybox:1.38.0
+          command: ["cp", "/image/jmap-mcp", "/jmap/jmap-mcp"]
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: image
+              mountPath: /image
+              readOnly: true
+            - name: bin
+              mountPath: /jmap
+      containers:
+        - name: agentgateway
+          image: cr.agentgateway.dev/agentgateway:v1.8.1
+          args: ["-f", "/config/config.yaml"]
+          env:
+            - name: SERVER_TOKEN
+              valueFrom:
+                secretKeyRef: { name: jmap-mcp, key: server_token }
+            - name: JMAP_MCP_TOKEN
+              valueFrom:
+                secretKeyRef: { name: jmap-mcp, key: stalwart_api_key }
+            - name: JMAP_MCP_SESSION_URL
+              value: https://jmap.luukblankenstijn.nl/jmap/session
+            - name: JMAP_MCP_ENABLE_SEND
+              value: "true"
+            - name: JMAP_MCP_DATA_DIR
+              value: /data
+          ports:
+            - name: mcp
+              containerPort: 3000
+            - name: readiness
+              containerPort: 15021
+          readinessProbe:
+            httpGet: { path: /healthz/ready, port: readiness }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+            limits:
+              memory: 512Mi
+          volumeMounts:
+            - name: config
+              mountPath: /config
+              readOnly: true
+            - name: bin
+              mountPath: /jmap
+              readOnly: true
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: config
+          configMap:
+            name: jmap-mcp
+        - name: image
+          image:
+            reference: ghcr.io/kolapsis/jmap-mcp:0.5.0
+        - name: bin
+          emptyDir: {}
+        - name: data
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: jmap-mcp
+  namespace: agents
+spec:
+  selector: { app: jmap-mcp }
+  ports:
+    - name: mcp
+      port: 3000
+      targetPort: mcp

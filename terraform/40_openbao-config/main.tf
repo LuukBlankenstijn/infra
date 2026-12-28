@@ -72,6 +72,7 @@ locals {
     "agents/gateway" = {
       session_key       = random_bytes.agents_gateway_session_key.hex
       grafana_mcp_token = random_password.agents_grafana_mcp_token.result
+      mail_mcp_token    = random_password.agents_mail_mcp_token.result
     }
     "matrix/synapse" = {
       signing_key                = "ed25519 a_1 ${trimsuffix(trimsuffix(random_bytes.synapse_signing_key.base64, "="), "=")}"
@@ -194,6 +195,11 @@ resource "random_bytes" "agents_gateway_session_key" {
 }
 
 resource "random_password" "agents_grafana_mcp_token" {
+  length  = 64
+  special = false
+}
+
+resource "random_password" "agents_mail_mcp_token" {
   length  = 64
   special = false
 }

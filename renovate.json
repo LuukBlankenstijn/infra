@@ -27,6 +27,16 @@
     {
       "customType": "regex",
       "managerFilePatterns": [
+        "/^flux/.+\\.yaml$/"
+      ],
+      "matchStrings": [
+        "image:\\s+reference: (?<depName>[^:\\s]+):(?<currentValue>\\S+)"
+      ],
+      "datasourceTemplate": "docker"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
         "/^flux/clusters/home/flux-system/flux-instance\\.yaml$/"
       ],
       "matchStrings": [

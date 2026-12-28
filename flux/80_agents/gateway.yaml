@@ -15,6 +15,7 @@ data:
     mcp:
       port: 3000
       prefixMode: always
+      failureMode: failOpen
       policies:
         mcpAuthentication:
           mode: strict
@@ -46,6 +47,12 @@ data:
         - name: kubernetes
           mcp:
             host: http://kubernetes-mcp.agents.svc:8080/mcp
+        - name: mail
+          mcp:
+            host: http://jmap-mcp.agents.svc:3000/mcp
+          policies:
+            backendAuth:
+              key: "$MAIL_MCP_TOKEN"
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -80,6 +87,9 @@ spec:
             - name: GRAFANA_MCP_TOKEN
               valueFrom:
                 secretKeyRef: { name: gateway, key: grafana_mcp_token }
+            - name: MAIL_MCP_TOKEN
+              valueFrom:
+                secretKeyRef: { name: gateway, key: mail_mcp_token }
           ports:
             - name: mcp
               containerPort: 3000

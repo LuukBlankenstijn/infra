@@ -14,6 +14,7 @@ flowchart LR
   gw --> gr[grafana-mcp] --> G[grafana.svc]
   gw --> fx[flux-operator-mcp] --> K[Kubernetes API]
   gw --> km[kubernetes-mcp] --> K
+  gw --> jm[jmap-mcp] --> ST[Stalwart]
 ```
 
 The limits below guard against agent mistakes. They are not a security boundary:
@@ -29,7 +30,8 @@ whose redirect URIs accept any `http://localhost:<port>/callback` or
 client ID `mcp`.
 
 `.omp/config.yml` makes omp ask before `kubernetes_pods_exec`,
-`flux_delete_kubernetes_resource` and `flux_suspend_flux_reconciliation`.
+`flux_delete_kubernetes_resource` and `flux_suspend_flux_reconciliation`. The
+mail tools ask by themselves, see [Mail approvals](#mail-approvals).
 
 ## Gateway
 
@@ -41,7 +43,8 @@ Deployment `gateway`, `cr.agentgateway.dev/agentgateway`, config in ConfigMap
 | Listener | port 3000, path `/mcp` |
 | Authentication | `mcpAuthentication` with provider `authentik`, issuer `https://auth.luukblankenstijn.nl/application/o/mcp/`, audience and `clientId` `mcp`. Open source Authentik has no dynamic client registration; the gateway answers registration requests with client `mcp` |
 | Authorization | `mcpAuthorization`: only tokens whose `groups` contain `infra-admins` see and call tools. The Authentik application is bound to that group too |
-| Tool names | `prefixMode: always`: `<target>_<tool>`, targets `homeassistant`, `grafana`, `flux`, `kubernetes` |
+| Tool names | `prefixMode: always`: `<target>_<tool>`, targets `homeassistant`, `grafana`, `flux`, `kubernetes`, `mail` |
+| Failing server | `failureMode: failOpen`: its tools are left out and the others keep working; `AgentsUpstreamRejected` reports it |
 | Session key | `SESSION_KEY` from `secret/agents/gateway` (`session_key`) |
 | Access log | JSON on stdout, one line per MCP request with `gen_ai.tool.name`, `mcp.target` and `user` (the token's `preferred_username`) |
 | Metrics | port 15020 `/metrics`, scraped through the pod annotation; readiness on 15021 `/healthz/ready` |
@@ -76,9 +79,32 @@ form.
 | `grafana` | `grafana-mcp`, `grafana/mcp-grafana` (streamable HTTP, port 8000) | Grafana service account `mcp` (Editor), `secret/agents/grafana`; callers must present `grafana_mcp_token` from `secret/agents/gateway`, which the gateway sends | queries against Mimir and Loki, dashboards, folders, annotations, alert silences. `--disable-write` with exceptions `update_dashboard`, `create_folder`, the annotation tools and `alerting_silences_write`; no datasource or Grafana alert rule changes. `--allowed-hosts` lists `grafana-mcp.agents.svc` with and without port |
 | `flux` | HelmRelease `flux-operator-mcp` (port 9090) with chart RBAC off; its ServiceAccount is bound to `view` and to ClusterRole `agents-operator` (`flux-mcp.yaml`): all verbs on core resources except Secrets and `pods/exec`, and on the workload, Flux and operator CRD groups listed there; read-only on CRDs, storage, admission policies and RBAC | none | Flux status, trace, diff, reconcile, suspend, resume; get, apply, patch and delete objects in those groups; logs and events. Secret values are masked. A CRD group missing from `agents-operator` is read-only for agents |
 | `kubernetes` | `kubernetes-mcp`, `quay.io/containers/kubernetes_mcp_server` (port 8080) | ServiceAccount `kubernetes-mcp`, ClusterRole `agents-kubernetes-mcp` | only `pods_exec`, `pods_top`, `nodes_top`, `nodes_stats_summary`, `nodes_log`; Secrets denied |
+| `mail` | `jmap-mcp`, [`jmap-mcp`](https://github.com/kOlapsis/jmap-mcp) behind its own agentgateway (port 3000) | Stalwart API key of `me@lubla.nl`, `secret/agents/stalwart`; callers must present `mail_mcp_token` from `secret/agents/gateway`, which the gateway sends | that mailbox, its calendars and contacts: search, read, move, folders, drafts, send, Sieve rules, out-of-office. Sending and every permanent or automatic change needs the user's approval |
 
 Dashboards that agents create live in Grafana's database, like those made in
 the UI; Grafana keeps a version history per dashboard.
+
+### Mail approvals
+
+jmap-mcp asks the user through MCP elicitation before it sends mail, deletes
+permanently, or changes Sieve rules, the out-of-office reply, calendar events or
+contacts. The client shows the question, with sender, recipients, subject and
+body for a mail. Moving to the trash and writing drafts need no approval.
+
+jmap-mcp accepts a `confirm` argument from clients that cannot ask, which the
+agent could set itself. Its agentgateway refuses every call with that argument
+and hides `send_permissions`, which would let a sender skip the question. A
+client without elicitation can therefore read and draft, but not send.
+
+Elicitation only passes agentgateway on MCP revision `2026-07-28`; for older
+clients it drops the capability. The gateway offers that revision only while
+every server behind it does, so a server that lacks it turns sending off for
+everyone.
+
+jmap-mcp takes a static token only over stdio, so the pod runs agentgateway,
+which starts `/jmap/jmap-mcp` per request. An init container copies the binary
+from the jmap-mcp image, mounted as an image volume. Attachments over 1 MiB that
+are not text or small images cannot be fetched.
 
 ## Admission policies
 
@@ -97,19 +123,27 @@ the `/scale` subresource carries no labels and is not checked.
 
 | OpenBao path | Keys | Source |
 | --- | --- | --- |
-| `secret/agents/gateway` | `session_key`, `grafana_mcp_token` | generated by `40_openbao-config` |
+| `secret/agents/gateway` | `session_key`, `grafana_mcp_token`, `mail_mcp_token` | generated by `40_openbao-config` |
 | `secret/agents/home-assistant` | `token` | `agents.home_assistant_token` in `secrets/apps.yaml` |
+| `secret/agents/stalwart` | `api_key` | API key of `me@lubla.nl`, created by `50_stalwart-config`; read through SecretStore `stalwart` (role `stalwart-agents`) |
 | `secret/agents/grafana` | `token` | service account `mcp` (Editor) and its token, created by `50_grafana-config`; read through SecretStore `grafana` (role `grafana-agents`) |
 
 The Home Assistant token is issued by hand: a long-lived access token named
 `mcp-gateway` (Profile → Security), put in `secrets/apps.yaml`, then apply
 `40_openbao-config`.
 
+The Stalwart API key has the account's permissions except creating or changing
+credentials, so a leaked key cannot make another one that outlives it. To replace
+it, run
+`tofu apply -replace=restful_operation.mcp_api_key` in `50_stalwart-config`; the
+old key stops working at once. External-secrets picks up the new one within an
+hour, and `jmap-mcp` needs a restart to read it.
+
 ## Alerts
 
 | Alert | Fires when |
 | --- | --- |
 | `AgentsWorkloadDown` | a Deployment in `agents` has no available replica for 10 minutes, or the gateway's metric is absent |
-| `AgentsUpstreamRejected` | the gateway logged `mcp: upstream error` in the last 15 minutes (Loki, `rules/platform-logs.yaml`): an upstream refused it, and the gateway then fails the whole session |
+| `AgentsUpstreamRejected` | the gateway logged `mcp: upstream error` or `failed during fanout` in the last 15 minutes (Loki, `rules/platform-logs.yaml`): a server refused it or is down, and its tools are missing |
 
 A failing `flux-operator-mcp` HelmRelease raises `FluxResourceNotReady`.

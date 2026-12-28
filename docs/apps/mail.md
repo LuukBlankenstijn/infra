@@ -137,6 +137,10 @@ in Bulwark's account settings and configure the client by hand:
 | User | the full address, e.g. `me@lubla.nl` |
 | Password | the app password |
 
+AI agents reach the mailbox through the
+[MCP gateway](../cluster/agents.md#mail-approvals), with a Stalwart API key of
+`me@lubla.nl`.
+
 ## Bulwark
 
 `ghcr.io/bulwarkmail/webmail`, one replica, Longhorn volume `bulwark` for synced
