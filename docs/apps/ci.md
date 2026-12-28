@@ -83,13 +83,22 @@ several pods on the one node.
 
 | Piece | Value |
 | --- | --- |
-| Build users | `nixbld1` to `nixbld32`, written into `/etc/passwd` at start |
+| Build users | `nixbld1` to `nixbld32`, written into `/etc/passwd` and `/etc/group` at start |
 | Sandbox | on; the container adds `SYS_ADMIN` and `SYS_CHROOT` for it. Builders run without capabilities, under seccomp, without network |
 | Clients | untrusted: they cannot add substituters or import unsigned paths |
 | Substituters | `cache.nixos.org` and niks3 (`niks3.niks3.svc`), signed with the niks3 key |
 | Parallelism | `max-jobs = 3`, `cores = 4`; container limit 8 CPU and 10 GiB |
-| Garbage collection | automatic below 10 GiB free, up to 30 GiB free (`min-free`, `max-free`) |
-| Configuration | `flux/50_apps/ci/nix.conf`; a change rolls the daemon |
+| Garbage collection | CronJob `nix-gc`, Sundays at 03:30, deletes everything no GC root or running build uses; also automatic below 10 GiB free, up to 30 GiB free (`min-free`, `max-free`) |
+| Configuration | `flux/50_apps/ci/nix.conf`, mounted at `/etc/nix-daemon` (`NIX_CONF_DIR`); a change rolls the daemon |
+
+In the `nixos/nix` image `/etc/passwd`, `/etc/group` and `/etc/nix/nix.conf` are
+links into a store path that is not a GC root. The daemon therefore replaces the
+first two with regular files and reads its configuration from another directory.
+A file mounted at `/etc/nix/nix.conf` would land inside the store, where garbage
+collection fails on it with `Device or resource busy`.
+
+`nix-gc` only mounts the daemon's socket; the daemon does the deleting. The
+namespace's memory quota (23 GiB) fits the daemon, two runners and this job.
 
 Init container `install-nix` copies the image's Nix into the volume and points
 the profile `default` at it, so a new image brings its own Nix and runners use
@@ -115,6 +124,7 @@ the node's metrics exporters.
 | --- | --- |
 | `NixDaemonDown` | the daemon has no available replica for 10 minutes |
 | `NixStoreFull` | `nix-store` is over 95% full for 30 minutes, so garbage collection cannot free enough |
+| `NixStoreGCStale` | `nix-gc` has not succeeded for 8 days, or the CronJob is gone |
 | `RunnerControllerDown` | the controller in `arc-systems` has no available replica |
 | `RunnerListenerMissing` | a scale set stopped reporting `gha_desired_runners`, or none reports |
 | `RunnerJobsNotStarting` | a scale set has assigned jobs that are not running for 30 minutes |

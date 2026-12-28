@@ -9,6 +9,7 @@ resources:
   - external-secrets.yaml
   - nix-store.yaml
   - nix-daemon.yaml
+  - nix-gc.yaml
   - helm-repo.yaml
   - runners.yaml
 configMapGenerator:

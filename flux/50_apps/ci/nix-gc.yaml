@@ -1,0 +1,36 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: nix-gc
+  namespace: ci
+spec:
+  schedule: "30 3 * * 0"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      template:
+        spec:
+          automountServiceAccountToken: false
+          restartPolicy: Never
+          containers:
+            - name: gc
+              image: nixos/nix:2.36.1
+              command: ["nix-store", "--store", "daemon", "--gc"]
+              resources:
+                requests:
+                  cpu: 100m
+                  memory: 128Mi
+                limits:
+                  memory: 512Mi
+              volumeMounts:
+                - name: nix
+                  mountPath: /nix/var/nix/daemon-socket
+                  subPath: var/nix/daemon-socket
+                  readOnly: true
+          volumes:
+            - name: nix
+              persistentVolumeClaim:
+                claimName: nix-store

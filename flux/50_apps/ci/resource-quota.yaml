@@ -5,4 +5,4 @@ metadata:
   namespace: ci
 spec:
   hard:
-    limits.memory: 22Gi
+    limits.memory: 23Gi

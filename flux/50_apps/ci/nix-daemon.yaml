@@ -42,13 +42,20 @@ spec:
           args:
             - |
               set -eu
-              echo "nixbld:x:30000:" >> /etc/group
+              rm -f /etc/passwd /etc/group
+              echo "root:x:0:0:root:/root:/bin/sh" > /etc/passwd
+              members=
               i=1
               while [ $i -le 32 ]; do
                 echo "nixbld$i:x:$((30000 + i)):30000:Nix build user $i:/var/empty:/bin/false" >> /etc/passwd
+                members="$members${members:+,}nixbld$i"
                 i=$((i + 1))
               done
+              printf 'root:x:0:\nnixbld:x:30000:%s\n' "$members" > /etc/group
               exec nix-daemon
+          env:
+            - name: NIX_CONF_DIR
+              value: /etc/nix-daemon
           securityContext:
             capabilities:
               add:
@@ -70,8 +77,8 @@ spec:
             - name: nix
               mountPath: /nix
             - name: conf
-              mountPath: /etc/nix/nix.conf
-              subPath: nix.conf
+              mountPath: /etc/nix-daemon
+              readOnly: true
       volumes:
         - name: nix
           persistentVolumeClaim:

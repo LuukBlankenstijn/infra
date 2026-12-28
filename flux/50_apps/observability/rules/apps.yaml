@@ -130,6 +130,17 @@ spec:
           annotations:
             summary: "The CI Nix store is {{ $value | humanizePercentage }} full"
             description: "The daemon collects garbage below 10G free (min-free in flux/50_apps/ci/nix.conf), so this means live paths fill the volume. Grow PVC ci/nix-store."
+        - alert: NixStoreGCStale
+          expr: |
+            time() - max(kube_cronjob_status_last_successful_time{namespace="ci",cronjob="nix-gc"}) > 8 * 86400
+            or (absent(kube_cronjob_status_last_successful_time{namespace="ci",cronjob="nix-gc"}) and on () time() - max(kube_cronjob_created{namespace="ci",cronjob="nix-gc"}) > 8 * 86400)
+            or absent(kube_cronjob_created{namespace="ci",cronjob="nix-gc"})
+          for: 30m
+          labels:
+            severity: warning
+          annotations:
+            summary: "The CI Nix store has not been garbage collected for over 8 days"
+            description: "CronJob ci/nix-gc runs on Sundays. The daemon's own collection below 10G free deletes the same paths, so it probably fails too and the store fills up."
         - alert: RunnerControllerDown
           expr: max(kube_deployment_status_replicas_available{namespace="arc-systems"}) < 1 or absent(kube_deployment_status_replicas_available{namespace="arc-systems"})
           for: 10m
