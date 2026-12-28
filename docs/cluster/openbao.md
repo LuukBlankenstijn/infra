@@ -7,6 +7,26 @@ OpenBao (`flux/30_openbao`, chart `openbao`): one Raft replica on a 1 Gi
 Traefik terminates it with the wildcard certificate. The agent injector is off;
 secrets reach pods only through external-secrets.
 
+## Network
+
+NetworkPolicy `openbao` (`flux/30_openbao/network-policy.yaml`) admits port 8200
+from these pods only:
+
+| Pod | For |
+| --- | --- |
+| external-secrets controller | every SecretStore and generator |
+| Traefik | the public address: OpenTofu, the UI, hosts renewing device certificates |
+| cert-manager controller | Issuer `memo/openbao` |
+| niks3 server | signing through `transit` |
+| `alloy-metrics` | metrics |
+
+A new workload that calls OpenBao itself needs a rule there; one that gets its
+secrets through external-secrets does not. The policy does not hide OpenBao from
+the other pods: they can still use the public address, as anyone can, and need a
+login there.
+
+Metrics need no login on port 8200, so Traefik refuses `/v1/sys/metrics`.
+
 ## Seal
 
 The `seal "static"` stanza reads its key from `BAO_SEAL_KEY`, which comes from

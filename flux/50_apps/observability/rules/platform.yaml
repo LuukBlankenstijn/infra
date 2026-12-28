@@ -83,12 +83,13 @@ spec:
         group: platform
       rules:
         - alert: OpenBaoSealed
-          expr: max(vault_core_unsealed) == 0
-          for: 2m
+          expr: max(vault_core_unsealed) == 0 or absent(vault_core_unsealed)
+          for: 5m
           labels:
             severity: critical
           annotations:
-            summary: "OpenBao is sealed; secrets stop syncing"
+            summary: "OpenBao is sealed or its metrics are missing; secrets may stop syncing"
+            description: "Missing metrics mean OpenBao is down or NetworkPolicy openbao/openbao no longer admits alloy-metrics."
         - alert: ExternalSecretNotSynced
           expr: max by (namespace, name) (externalsecret_status_condition{condition="Ready", status="False"}) == 1
           for: 30m
