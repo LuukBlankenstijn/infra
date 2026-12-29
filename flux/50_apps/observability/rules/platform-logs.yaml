@@ -11,7 +11,7 @@ spec:
       rules:
         - alert: AgentsUpstreamRejected
           expr: |
-            sum(count_over_time({namespace="agents", container="agentgateway"} |~ "mcp: upstream error|failed during fanout" != "upstream 'mail' failed during fanout, skipping: http upstream error: http request failed with code: 503" [15m])) > 0
+            sum(count_over_time({namespace="agents", container="agentgateway"} |~ "mcp: upstream error|failed during fanout" != "upstream 'mail' failed during fanout, skipping: http upstream error: http request failed with code: 503" !~ "upstream 'phone'|internal//phone/mcp" [15m])) > 0
             or
             sum(count_over_time({namespace="agents", container="agentgateway", pod=~"jmap-mcp-.*"} |= "http.status" | json | http_status >= 500 and mcp_method_name != "subscriptions/listen" [15m])) > 0
           labels:

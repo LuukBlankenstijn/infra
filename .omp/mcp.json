@@ -7,6 +7,13 @@
 			"oauth": {
 				"clientId": "mcp"
 			}
+		},
+		"phone": {
+			"type": "http",
+			"url": "http://mcp.peers.luuk.internal:3000/phone/mcp",
+			"oauth": {
+				"clientId": "mcp"
+			}
 		}
 	}
 }

@@ -41,3 +41,20 @@ resource "netbird_policy" "admins_to_admins" {
     destinations  = [netbird_group.admins.id]
   }
 }
+
+resource "netbird_policy" "mcp_to_phone" {
+  name        = "mcp-to-phone"
+  description = "The MCP gateway reaches the MCP server on the phone"
+  enabled     = true
+
+  rule {
+    name          = "mcp-to-phone"
+    enabled       = true
+    action        = "accept"
+    bidirectional = false
+    protocol      = "tcp"
+    ports         = ["8080"]
+    sources       = [netbird_group.mcp.id]
+    destinations  = [netbird_group.phone.id]
+  }
+}

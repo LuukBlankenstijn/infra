@@ -8,12 +8,15 @@ data:
     config:
       logging:
         format: json
+    gateways:
+      default:
+        port: 3000
     frontendPolicies:
       accessLog:
         add:
           user: 'has(jwt.preferred_username) ? jwt.preferred_username : ""'
     mcp:
-      port: 3000
+      gateways: [default]
       prefixMode: always
       failureMode: failOpen
       policies:
@@ -53,6 +56,27 @@ data:
           policies:
             backendAuth:
               key: "$MAIL_MCP_TOKEN"
+      endpoints:
+        - path: /phone/mcp
+          targets:
+            - name: phone
+              mcp:
+                host: http://10.16.127.112:8080/mcp
+              policies:
+                backendAuth:
+                  key: "$PHONE_MCP_TOKEN"
+          policies:
+            mcpAuthentication:
+              mode: strict
+              issuer: https://auth.luukblankenstijn.nl/application/o/mcp/
+              audiences: [mcp]
+              clientId: mcp
+              provider:
+                authentik: {}
+              resourceMetadata:
+                resource: http://mcp.peers.luuk.internal:3000/phone/mcp
+                scopesSupported: [openid, profile, email, offline_access]
+                bearerMethodsSupported: [header]
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -90,6 +114,9 @@ spec:
             - name: MAIL_MCP_TOKEN
               valueFrom:
                 secretKeyRef: { name: gateway, key: mail_mcp_token }
+            - name: PHONE_MCP_TOKEN
+              valueFrom:
+                secretKeyRef: { name: gateway, key: phone_mcp_token }
           ports:
             - name: mcp
               containerPort: 3000

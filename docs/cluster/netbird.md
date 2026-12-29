@@ -99,11 +99,13 @@ id, deletes the built-in `Default` policy, so only the policies below exist.
 | `ollama` | the Ollama sidecar peer |
 | `printer` | network resource `printer-lan` |
 | `mcp` | the [MCP gateway](agents.md) sidecar peer |
+| `phone` | the phone, added by hand in the dashboard after its Authentik login |
 
 | Policy | Direction |
 | --- | --- |
 | `admins-to-servers`, `admins-to-kubernetes-api`, `admins-to-ollama`, `admins-to-printer`, `admins-to-mcp` | `admins` → group only |
 | `admins-to-admins` | both ways between admin devices |
+| `mcp-to-phone` | `mcp` → `phone`, TCP 8080 only: the gateway reaches the MCP server on the phone |
 
 The DNS zone `luuk.internal` (search domain enabled) is distributed to `admins`.
 
@@ -136,6 +138,12 @@ Authentik login, so the root is applied after that login.
 ```sh
 tofu -chdir=terraform/60_netbird-config output -raw servers_setup_key
 ```
+
+### Phone
+
+The phone logs in through Authentik like any admin device, so it is in
+`admins`. In the dashboard, its peer has login expiration turned off, so the
+gateway does not lose it, and is added to group `phone`.
 
 ## Operator
 

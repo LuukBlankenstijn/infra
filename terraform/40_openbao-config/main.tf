@@ -55,6 +55,9 @@ locals {
     "agents/home-assistant" = {
       token = local.app_secrets.agents.home_assistant_token
     }
+    "agents/phone" = {
+      token = local.app_secrets.agents.phone_token
+    }
     "memo/relay" = {
       "cert.pem" = local.app_secrets.memo.relay_cert
       "key.pem"  = local.app_secrets.memo.relay_key

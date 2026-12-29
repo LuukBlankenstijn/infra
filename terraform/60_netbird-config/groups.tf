@@ -21,3 +21,7 @@ resource "netbird_group" "printer" {
 resource "netbird_group" "mcp" {
   name = "mcp"
 }
+
+resource "netbird_group" "phone" {
+  name = "phone"
+}

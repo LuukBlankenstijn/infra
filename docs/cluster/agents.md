@@ -1,7 +1,9 @@
 # MCP gateway
 
 AI agents reach the infrastructure through one MCP endpoint,
-`http://mcp.peers.luuk.internal:3000/mcp`, reachable only over NetBird. Agents
+`http://mcp.peers.luuk.internal:3000/mcp`, reachable only over NetBird. The
+phone has its own endpoint on the same gateway,
+`http://mcp.peers.luuk.internal:3000/phone/mcp`, see [Phone](#phone). Agents
 log in through Authentik in the browser and never see a backend credential: each
 MCP server behind the gateway holds its own, delivered from OpenBao by
 external-secrets. Everything lives in `flux/80_agents` (namespace `agents`).
@@ -15,6 +17,7 @@ flowchart LR
   gw --> fx[flux-operator-mcp] --> K[Kubernetes API]
   gw --> km[kubernetes-mcp] --> K
   gw --> jm[jmap-mcp] --> ST[Stalwart]
+  gw -->|/phone/mcp, NetBird| ph[phone app]
 ```
 
 The limits below guard against agent mistakes. They are not a security boundary:
@@ -22,12 +25,12 @@ an agent on a laptop of an admin also has that admin's `kubectl`.
 
 ## Connecting
 
-The repository's `.omp/mcp.json` defines the server `infra`. The first
-connection opens the Authentik login in the browser (`/mcp reauth infra`
-repeats it); the client registers as the pre-registered public client `mcp`,
-whose redirect URIs accept any `http://localhost:<port>/callback` or
-`http://127.0.0.1:<port>/callback`. Other MCP clients use the same URL with
-client ID `mcp`.
+The repository's `.omp/mcp.json` defines the servers `infra` (`/mcp`) and
+`phone` (`/phone/mcp`). Each connection opens the Authentik login in the browser
+once (`/mcp reauth <server>` repeats it); the client registers as the
+pre-registered public client `mcp`, whose redirect URIs accept any
+`http://localhost:<port>/callback` or `http://127.0.0.1:<port>/callback`. Other
+MCP clients use the same URLs with client ID `mcp`.
 
 `.omp/config.yml` makes omp ask before `kubernetes_pods_exec`,
 `flux_delete_kubernetes_resource` and `flux_suspend_flux_reconciliation`. The
@@ -40,11 +43,11 @@ Deployment `gateway`, `cr.agentgateway.dev/agentgateway`, config in ConfigMap
 
 | Setting | Value |
 | --- | --- |
-| Listener | port 3000, path `/mcp` |
+| Listener | gateway `default`, port 3000; endpoints `/mcp` and `/phone/mcp` |
 | Authentication | `mcpAuthentication` with provider `authentik`, issuer `https://auth.luukblankenstijn.nl/application/o/mcp/`, audience and `clientId` `mcp`. Open source Authentik has no dynamic client registration; the gateway answers registration requests with client `mcp` |
 | Authorization | `mcpAuthorization`: only tokens whose `groups` contain `infra-admins` see and call tools. The Authentik application is bound to that group too |
-| Tool names | `prefixMode: always`: `<target>_<tool>`, targets `homeassistant`, `grafana`, `flux`, `kubernetes`, `mail` |
-| Failing server | `failureMode: failOpen`: its tools are left out and the others keep working; `AgentsUpstreamRejected` reports it |
+| Tool names | `prefixMode: always`: `<target>_<tool>`, targets `homeassistant`, `grafana`, `flux`, `kubernetes`, `mail`, and `phone` on `/phone/mcp` |
+| Failing server | `failureMode: failOpen`: its tools are left out and the others keep working; `AgentsUpstreamRejected` reports it, except for the phone |
 | Session key | `SESSION_KEY` from `secret/agents/gateway` (`session_key`) |
 | Access log | JSON on stdout, one line per MCP request with `gen_ai.tool.name`, `mcp.target` and `user` (the token's `preferred_username`) |
 | Metrics | port 15020 `/metrics`, scraped through the pod annotation; readiness on 15021 `/healthz/ready` |
@@ -57,8 +60,32 @@ sidecar runs as root to create its WireGuard interface, so the pod has no
 pod-level `runAsUser`; agentgateway sets its non-root user per container.
 The webhook only injects at pod creation: a pod created before the
 SidecarProfile existed needs a restart. The
-protected-resource metadata names `http://mcp.peers.luuk.internal:3000/mcp`, so
-the gateway must be reached by that name.
+protected-resource metadata names `http://mcp.peers.luuk.internal:3000/mcp`
+(and `/phone/mcp` for the phone endpoint, which overrides `mcpAuthentication`
+for that), so the gateway must be reached by that name.
+
+## Phone
+
+The Android app [android-remote-control-mcp](https://github.com/danielealbano/android-remote-control-mcp)
+runs an MCP server on the phone (peer `haydn_eea`, `10.16.127.112`). It logs in
+to NetBird through Authentik, so it is in `admins`; in the dashboard its login
+expiration is off and it is added to group `phone` by hand. Policy
+`mcp-to-phone` lets the gateway's peer reach it on TCP 8080 only.
+
+App settings: port `8080`, binding address `10.16.127.112`, bearer token on,
+OAuth off, tunnel off. The gateway sends the app's bearer token,
+`PHONE_MCP_TOKEN` from `secret/agents/phone`. The gateway reaches the phone by
+IP, because its container cannot resolve `peers.luuk.internal`; a new peer for
+the phone needs the new IP in `gateway.yaml`.
+
+The phone is on its own endpoint because the app supports MCP revisions up to
+`2025-11-25`. The gateway offers a client only the revisions every server on an
+endpoint supports; on `/mcp` the phone would drop `2026-07-28` and with it the
+[mail approvals](#mail-approvals) whenever it is up.
+
+The phone is often unreachable on purpose (server stopped, phone off), so
+`AgentsUpstreamRejected` ignores it and no alert watches it. Its tools include
+SMS, calls and shell commands, without asking the user.
 
 ## MCP servers
 
@@ -131,6 +158,7 @@ the `/scale` subresource carries no labels and is not checked.
 | OpenBao path | Keys | Source |
 | --- | --- | --- |
 | `secret/agents/gateway` | `session_key`, `grafana_mcp_token`, `mail_mcp_token` | generated by `40_openbao-config` |
+| `secret/agents/phone` | `token` | the phone app's bearer token, `agents.phone_token` in `secrets/apps.yaml` |
 | `secret/agents/home-assistant` | `token` | `agents.home_assistant_token` in `secrets/apps.yaml` |
 | `secret/agents/stalwart` | `api_key` | API key of `me@lubla.nl`, created by `50_stalwart-config`; read through SecretStore `stalwart` (role `stalwart-agents`) |
 | `secret/agents/grafana` | `token` | service account `mcp` (Editor) and its token, created by `50_grafana-config`; read through SecretStore `grafana` (role `grafana-agents`) |
@@ -151,6 +179,6 @@ hour, and `jmap-mcp` needs a restart to read it.
 | Alert | Fires when |
 | --- | --- |
 | `AgentsWorkloadDown` | a Deployment in `agents` has no available replica for 10 minutes, or the gateway's metric is absent |
-| `AgentsUpstreamRejected` | the gateway logged `mcp: upstream error` or `failed during fanout` in the last 15 minutes (Loki, `rules/platform-logs.yaml`): a server refused it or is down, and its tools are missing. For `mail`, a 503 counts only from the jmap-mcp agentgateway's own log, for any method but `subscriptions/listen` |
+| `AgentsUpstreamRejected` | the gateway logged `mcp: upstream error` or `failed during fanout` in the last 15 minutes, not for the phone (Loki, `rules/platform-logs.yaml`): a server refused it or is down, and its tools are missing. For `mail`, a 503 counts only from the jmap-mcp agentgateway's own log, for any method but `subscriptions/listen` |
 
 A failing `flux-operator-mcp` HelmRelease raises `FluxResourceNotReady`.
