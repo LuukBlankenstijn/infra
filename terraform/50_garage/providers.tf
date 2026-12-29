@@ -8,7 +8,7 @@ terraform {
     }
     garage = {
       source  = "vhco-pro/garage"
-      version = "~> 0.3.0"
+      version = "~> 0.5.0"
     }
   }
 }
